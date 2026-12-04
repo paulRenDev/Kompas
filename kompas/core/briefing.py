@@ -41,6 +41,7 @@ ITEM_KINDS = ("gebeurd", "betekent", "vandaag")
 MIN_ITEMS, MAX_ITEMS = 2, 5
 MAX_PULSE = 6
 MAX_HEADLINE = 160
+MAX_INTRO = 420  # "Wat je moet weten": two or three sentences
 STALE_CALL_DAYS = 3
 
 
@@ -67,6 +68,11 @@ class Briefing:
     items: list[BriefItem]
     observed_at: str  # RFC3339
     pulse: list[PulseItem] = field(default_factory=list)
+    # Paul, 4/12: "geef ook een intro met wat je moet weten in elke editie".
+    # Two or three plain sentences under the headline: where things stand,
+    # and whether Paul needs to do anything ("Je hoeft niets te doen" is a
+    # valid answer). Only facts already sourced in the items or team docs.
+    intro: str = ""
 
 
 @dataclass(frozen=True)
@@ -93,6 +99,11 @@ def validate_briefing(b: Briefing) -> BriefingValidationResult:
         errors.append("geen kop: wat moet Paul vandaag weten?")
     elif len(head) > MAX_HEADLINE:
         errors.append(f"kop is {len(head)} tekens, hoogstens {MAX_HEADLINE}")
+    intro = b.intro.strip()
+    if not intro:
+        errors.append("geen intro: wat moet Paul weten, en moet hij iets doen?")
+    elif len(intro) > MAX_INTRO:
+        errors.append(f"intro is {len(intro)} tekens, hoogstens {MAX_INTRO}")
     if not MIN_ITEMS <= len(b.items) <= MAX_ITEMS:
         errors.append(f"{len(b.items)} punten, verwacht {MIN_ITEMS} tot {MAX_ITEMS}")
     for i in b.items:

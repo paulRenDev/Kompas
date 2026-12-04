@@ -509,6 +509,7 @@ def briefing_doc(briefing: "Briefing") -> dict:
         "path": f"briefing/{briefing.observed_at[:10]}-{briefing.edition}",
         "edition": briefing.edition,
         "headline": briefing.headline.strip(),
+        "intro": briefing.intro.strip(),
         "items": [{"kind": i.kind, "text": i.text.strip(), "source": i.source.strip()} for i in briefing.items],
         "pulse": [{"name": p.name.strip(), "value": p.value.strip(), "change": p.change.strip(),
                    "source": p.source.strip(), "as_of": p.as_of.strip()} for p in briefing.pulse],

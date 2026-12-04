@@ -68,6 +68,7 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; }
   /* Values that sit in a column or next to a status colour: equal-width digits. */
   .chip, .meta-line, .kv dd, .fact-value, .wx-axis, .sleeve, .radar-dots, .rose-caption, .fine, .meta, footer { font-variant-numeric: lining-nums tabular-nums; }
@@ -141,6 +142,8 @@
      and evening. */
   .edition-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .edition-line .fine { font-size: 12px; }
+  .intro { border-left: 4px solid var(--coral); background: var(--sunken); border-radius: 0 10px 10px 0; padding: 10px 14px; }
+  .intro .prose { font-size: 15px; color: var(--ink); }
   .brief-items { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 8px; }
   .brief-items li { display: grid; grid-template-columns: 4.6rem minmax(0,1fr); gap: 10px; font-size: 14px; line-height: 1.55; color: var(--text); }
   .bi-kind { font-family: var(--label); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-top: 4px; }
@@ -374,6 +377,7 @@
             <div class="edition-line"><span class="brief-kicker" id="brief-kicker">In één oogopslag</span><span class="fine" id="edition-next"></span></div>
             <p class="brief-head" id="brief-head">Wordt geladen…</p>
           </div>
+          <div class="intro" id="brief-intro" hidden><div class="block-label">Wat je moet weten</div><p class="prose" id="brief-intro-text"></p></div>
           <div class="chips" id="brief-chips"></div>
         </div>
       </div>
@@ -389,7 +393,7 @@
         </div>
         <details><summary>Elke sector: oordeel, reden en bron</summary><div class="more" id="sk-rows" style="gap:0"></div></details>
       </div>
-      <p class="fine" id="sk-wait" style="margin:0" hidden>Het Sectorkompas verschijnt na de eerste avondronde met elf sectoroordelen.</p>
+      <p class="fine" id="sk-wait" style="margin:0">Het Sectorkompas verschijnt zodra het team zijn eerste elf sectoroordelen heeft geschreven.</p>
       <ul class="brief-items" id="brief-items" hidden></ul>
       <div class="pulse" id="pulse" hidden></div>
       <div class="pulse-src" id="pulse-src" hidden></div>
@@ -665,6 +669,9 @@
       $('brief-kicker').textContent = (EDITION_LABEL[b.edition] || 'Editie') + ' · ' +
         (today ? '' : DAYS_NL[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' ' + MONTHS_NL[d.getMonth()] + ' · ') + hhmm(d);
     }
+    var intro = fresh && b.intro ? b.intro : '';
+    $('brief-intro').hidden = !intro;
+    $('brief-intro-text').textContent = intro;
     var items = fresh ? (b.items || []) : [];
     $('brief-items').hidden = !items.length;
     $('brief-items').innerHTML = items.map(function (i) {

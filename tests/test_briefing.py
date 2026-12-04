@@ -11,6 +11,7 @@ def _b(**o):
              items=[BriefItem("gebeurd", "Huis naar de Democraten.", "CBS News 4/11"),
                     BriefItem("vandaag", "Let op de opening in New York om 15.30.", "draaiboek us_midterms")],
              observed_at="2026-11-04T08:30:00+00:00",
+             intro="De beurs schrok van de uitslag. Je hoeft niets te doen: het draaiboek verkoopt niets.",
              pulse=[PulseItem("VS 10-jaarsrente", "4,906%", "-6 bp", "Reuters 4/11", "4/11 ochtend")])
     d.update(o)
     return Briefing(**d)
@@ -41,6 +42,11 @@ class TestBriefing(unittest.TestCase):
     def test_bad_doc_raises(self):
         with self.assertRaises(ValueError):
             briefing_doc(_b(edition="nacht"))
+
+    def test_intro_required_and_short(self):
+        self.assertFalse(validate_briefing(_b(intro="")).ok)
+        self.assertFalse(validate_briefing(_b(intro="x" * 500)).ok)
+        self.assertEqual(briefing_doc(_b())["intro"][:8], "De beurs")
 
     def test_edition_for_hour(self):
         self.assertEqual([edition_for_hour(h) for h in (7, 11, 16)], ["ochtend", "middag", "avond"])
