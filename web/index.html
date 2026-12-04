@@ -161,7 +161,33 @@
   .call-age { font-size: 12px; color: var(--muted); }
   .call-age.stale { color: var(--brass); font-weight: 700; }
   @media (max-width: 480px) { .brief-items li { grid-template-columns: 1fr; gap: 0; } .bi-kind { padding-top: 0; } }
-  .brief-grid { display: grid; grid-template-columns: minmax(0,1fr) 290px; gap: 16px 22px; align-items: center; }
+  .brief-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px 22px; align-items: center; }
+  /* Sectorkompas */
+  .sk { border-top: 1px solid var(--border2); padding-top: 12px; display: grid; gap: 8px; }
+  .sk-line { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); margin: 0; }
+  .sk-svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
+  .sk-seg { fill: var(--st-none); } .sk-seg.s-positief { fill: var(--st-ok); } .sk-seg.s-voorzichtig { fill: var(--st-watch); }
+  .sk-label { font-family: var(--body); font-size: 12px; fill: var(--text); }
+  .sk-group { font-family: var(--display); font-weight: 800; font-size: 9px; letter-spacing: 1.2px; fill: var(--muted); }
+  .sk-band { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .5; }
+  .sk-end { font-family: var(--display); font-weight: 800; font-size: 13px; fill: var(--ink); }
+  .sk-svg.narrow .sk-label { font-size: 21px; } .sk-svg.narrow .sk-end { font-size: 22px; } .sk-svg.narrow .sk-group { font-size: 15px; }
+  .sk-pos { fill: var(--ink); }
+  .sk-needle { stroke: var(--coral); stroke-width: 6; stroke-linecap: round; }
+  .sk-wind { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+  .sk-hub { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+  .sk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+  .sk-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot.n-positief { background: var(--st-ok); } .dot.n-voorzichtig { background: var(--st-watch); } .dot.n-neutraal { background: var(--st-none); }
+  .sk-key-pos { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  .sk-key-needle { width: 18px; height: 3px; border-radius: 2px; background: var(--coral); display: inline-block; }
+  .sk-key-wind { width: 18px; border-top: 2px dashed var(--ink); display: inline-block; }
+  .sk-gold { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--text); }
+  .sk-gold:empty { display: none; }
+  .sk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .sk-box { background: var(--sunken); border-radius: 10px; padding: 10px 12px; }
+  .sk-box .prose { font-size: 13px; }
+  @media (max-width: 560px) { .sk-boxes { grid-template-columns: 1fr; } }
   @media (max-width: 640px) { .brief-grid { grid-template-columns: 1fr; } }
   .rose { width: 100%; max-width: 290px; height: auto; display: block; margin: 0 auto; }
   .rose .ring { fill: none; stroke: var(--border); stroke-width: 1; }
@@ -350,11 +376,20 @@
           </div>
           <div class="chips" id="brief-chips"></div>
         </div>
-        <figure id="rose-figure" style="margin:0" hidden>
-          <div id="rose"></div>
-          <figcaption class="rose-caption">Kompasroos — waar het team staat. Lange naald: positief · kort: voorzichtig</figcaption>
-        </figure>
       </div>
+      <div class="sk" id="sk" hidden>
+        <div class="news-head"><span class="block-label" style="margin:0">Sectorkompas — van defensief naar cyclisch</span><span class="fine" id="sk-stamp"></span></div>
+        <p class="sk-line" id="sk-line"></p>
+        <div id="sk-dial"></div>
+        <div class="sk-legend"><span><span class="dot n-positief"></span>positief</span><span><span class="dot n-neutraal"></span>neutraal</span><span><span class="dot n-voorzichtig"></span>voorzichtig</span><span><span class="sk-key-pos"></span>je hebt hier een positie <span class="fine">(gericht; IWDA zit overal)</span></span><span><span class="sk-key-needle"></span>teamnaald, berekend uit de kleuren</span><span><span class="sk-key-wind"></span>marktwind</span></div>
+        <div class="sk-gold" id="sk-gold"></div>
+        <div class="sk-boxes">
+          <div class="sk-box"><div class="block-label">Waarom de naald zo staat</div><p class="prose" id="sk-why"></p></div>
+          <div class="sk-box"><div class="block-label">Wat bewoog sinds de vorige meting</div><p class="prose" id="sk-moved"></p></div>
+        </div>
+        <details><summary>Elke sector: oordeel, reden en bron</summary><div class="more" id="sk-rows" style="gap:0"></div></details>
+      </div>
+      <p class="fine" id="sk-wait" style="margin:0" hidden>Het Sectorkompas verschijnt na de eerste avondronde met elf sectoroordelen.</p>
       <ul class="brief-items" id="brief-items" hidden></ul>
       <div class="pulse" id="pulse" hidden></div>
       <div class="pulse-src" id="pulse-src" hidden></div>
@@ -362,10 +397,6 @@
         <div class="news-head"><span class="block-label" style="margin:0" id="news-title">Nieuw sinds je laatste bezoek</span><span class="fine" id="news-since"></span></div>
         <ul id="news-list"></ul>
       </div>
-      <details id="rose-details" hidden>
-        <summary id="rose-summary">Waarom de naalden zo staan</summary>
-        <div class="more" id="rose-reasons" style="gap:0"></div>
-      </details>
     </div>
   </section>
 
@@ -534,7 +565,7 @@
   }
 
   // ---- the brief: one glance, built from the newest doc of each kind ----
-  var state = { call: null, bubble: null, scenarios: null, playbooks: [], wallet: null, sell: null, briefing: null, calls: [], events: [], compassAll: [], review: null, loaded: false };
+  var state = { call: null, bubble: null, scenarios: null, playbooks: [], wallet: null, sell: null, briefing: null, calls: [], events: [], sectorAll: [], review: null, loaded: false };
 
   function eur(x) {
     var n = Number(x);
@@ -689,14 +720,15 @@
     }
     monitorChanges(state.bubbleAll, 'indicators', 'AI-bubbel');
     monitorChanges(state.scenAll, 'scenarios', 'Risico');
-    var cc = (state.compassAll || [])[0], cp = (state.compassAll || [])[1];
+    var cc = (state.sectorAll || [])[0], cp = (state.sectorAll || [])[1];
     if (cc && cp && isNew(cc.observed_at)) {
       var was = {};
-      cp.themes.forEach(function (t) { was[t.key] = t.stance; });
-      cc.themes.forEach(function (t) {
+      cp.sectors.forEach(function (t) { was[t.key] = t.stance; });
+      cc.sectors.forEach(function (t) {
         if (was[t.key] && was[t.key] !== t.stance) add(t.stance === 'positief' ? 'up' : (t.stance === 'voorzichtig' ? 'naderend' : 'waakzaam'),
-          'Kompasroos: ' + t.name + ' naar ' + t.stance + ' (was ' + was[t.key] + ')');
+          '<a href="#brief-section">Sectorkompas: ' + t.name + ' naar ' + t.stance + ' (was ' + was[t.key] + ')</a>');
       });
+      if (cp.tilt_words !== cc.tilt_words) add('waakzaam', 'Sectorkompas: het team ' + cc.tilt_words + ' (was: ' + cp.tilt_words + ')');
     }
     var fresh = (state.events || []).filter(function (e) { return isNew(e.observed_at); });
     var subjects = [];
@@ -711,42 +743,76 @@
       : '<li><span class="dot"></span><span>Niets nieuws sinds je laatste bezoek.' + (next ? ' De ' + next + ' brengt de volgende ronde.' : '') + '</span></li>';
   }
 
-  // ---- Kompasroos: kompas/core/compass.py, one needle per theme ---------
-  var ROSE_LABEL = { kern: 'Kern', ai_chips: 'AI & chips', energie_netten: 'Energie', waarde_defensief: 'Waarde', europa: 'Europa', verzekering: 'Goud & cash' };
-  var STANCE_LEN = { positief: 1, neutraal: 0.6, voorzichtig: 0.28 };
-  var STANCE_RANK = { voorzichtig: 0, neutraal: 1, positief: 2 };
-
-  function renderCompass(all) {
-    state.compassAll = all;
+  // ---- Sectorkompas: kompas/core/sector_compass.py ------------------------
+  // Paul, 4/12: the old Kompasroos "niet relevant"; he asked for sectors,
+  // defensive and dynamic. Eleven sectors in Morningstar's three groups, the
+  // team's stance as colour, a needle computed from those stances, the market
+  // wind only when sourced, a dot where he holds a targeted position.
+  var SK_WIND = { defensief: -0.6, evenwicht: 0, cyclisch: 0.6 };
+  var SK_RANK = { voorzichtig: 0, neutraal: 1, positief: 2 };
+  // Phones: bigger type, long names over two lines.
+  var SK_SHORT = { nutsbedrijven: ['Nuts-', 'bedrijven'], basisconsumptie: ['Basis-', 'consumptie'], gezondheidszorg: ['Gezondheids-', 'zorg'],
+    telecom_media: ['Telecom', '& media'], technologie: ['Techno-', 'logie'], grondstoffen: ['Grond-', 'stoffen'],
+    consument: ['Consument', '(niet-essentieel)'], financiele: ['Finan-', 'ciële'] };
+  function renderSector(all) {
+    state.sectorAll = all;
     var cur = all[0], prev = all[1];
-    $('rose-figure').hidden = !cur;
-    $('rose-details').hidden = !cur;
-    if (!cur) return;
-    var R = 78, n = cur.themes.length, parts = [];
-    [0.28, 0.6, 1].forEach(function (f) { parts.push('<circle class="ring" r="' + (R * f) + '"/>'); });
-    cur.themes.forEach(function (t, i) {
-      var a = -Math.PI / 2 + i * 2 * Math.PI / n, cx = Math.cos(a), cy = Math.sin(a);
-      var L = R * (STANCE_LEN[t.stance] || 0.6);
-      parts.push('<line class="spoke" x1="0" y1="0" x2="' + (cx * R).toFixed(1) + '" y2="' + (cy * R).toFixed(1) + '"/>');
-      parts.push('<line class="needle n-' + t.stance + '" x1="0" y1="0" x2="' + (cx * L).toFixed(1) + '" y2="' + (cy * L).toFixed(1) + '"><title>' + t.name + ': ' + t.stance + '</title></line>');
-      parts.push('<circle class="tip-' + t.stance + '" cx="' + (cx * L).toFixed(1) + '" cy="' + (cy * L).toFixed(1) + '" r="5"/>');
-      var lx = cx * (R + 14), ly = cy * (R + 14) + 4;
-      var anchor = Math.abs(cx) < 0.2 ? 'middle' : (cx > 0 ? 'start' : 'end');
-      parts.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '">' + (ROSE_LABEL[t.key] || t.name) + '</text>');
+    $('sk').hidden = !cur;
+    $('sk-wait').hidden = !!cur;
+    if (!cur) { renderNews(); return; }
+    var S = cur.sectors, n = S.length, cx = 300, cy = 250, R = 200, r = 120, parts = [];
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 560px)').matches;
+    function pt(a, rad) { return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)]; }
+    S.forEach(function (s, i) {
+      var a0 = Math.PI - i * Math.PI / n, a1 = Math.PI - (i + 1) * Math.PI / n, g = 0.012;
+      var p1 = pt(a0 - g, R), p2 = pt(a1 + g, R), p3 = pt(a1 + g, r), p4 = pt(a0 - g, r);
+      parts.push('<path class="sk-seg s-' + s.stance + '" d="M' + p1 + ' A' + R + ' ' + R + ' 0 0 1 ' + p2 + ' L' + p3 + ' A' + r + ' ' + r + ' 0 0 0 ' + p4 + ' Z"><title>' + s.name + ': ' + s.stance + '</title></path>');
+      var am = (a0 + a1) / 2, t = pt(am, R + 14), c = Math.cos(am);
+      var anchor = c > 0.15 ? 'start' : (c < -0.15 ? 'end' : 'middle');
+      if (narrow && SK_SHORT[s.key]) {
+        var l = SK_SHORT[s.key], y0 = t[1] - (Math.sin(am) > 0.9 ? 14 : 4);
+        parts.push('<text class="sk-label" x="' + t[0].toFixed(1) + '" y="' + y0.toFixed(1) + '" text-anchor="' + anchor + '"><tspan x="' + t[0].toFixed(1) + '">' + l[0] + '</tspan><tspan x="' + t[0].toFixed(1) + '" dy="1.05em">' + l[1] + '</tspan></text>');
+      } else {
+        parts.push('<text class="sk-label" x="' + t[0].toFixed(1) + '" y="' + (t[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + s.name + '</text>');
+      }
+      if ((s.positions || []).length) { var d = pt(am, r - 12); parts.push('<circle class="sk-pos" cx="' + d[0].toFixed(1) + '" cy="' + d[1].toFixed(1) + '" r="4"><title>' + s.positions.join(', ') + '</title></circle>'); }
     });
-    parts.push('<circle class="hub" r="5"/>');
-    $('rose').innerHTML = '<svg class="rose" viewBox="-168 -108 336 216" role="img" aria-label="Kompasroos: waar het team staat per thema">' + parts.join('') + '</svg>';
-    var before = {};
-    if (prev) prev.themes.forEach(function (t) { before[t.key] = t.stance; });
-    $('rose-summary').textContent = 'Waarom de naalden zo staan · ' + formatDateTime(cur.observed_at);
-    $('rose-reasons').innerHTML = '<p class="prose" style="margin-bottom:6px">' + cur.note + '</p>' + cur.themes.map(function (t) {
-      var b = before[t.key], move = '';
-      if (b && b !== t.stance) move = STANCE_RANK[t.stance] > STANCE_RANK[b] ? '▲ was ' + b : '▼ was ' + b;
-      return '<div class="detail-row rose-row"><span class="dot n-' + t.stance + '"></span>' +
-        '<div class="rose-head"><strong>' + t.name + '</strong><span class="pill stance-' + t.stance + '">' + t.stance + '</span>' +
-        (move ? '<span class="rose-move">' + move + '</span>' : '') + '</div>' +
-        '<div class="rose-why">' + t.reason + ' <span class="fine">(' + t.source + ')</span></div></div>';
+    var groups = [], start = 0;
+    S.forEach(function (s, i) { if (i === S.length - 1 || S[i + 1].group !== s.group) { groups.push([start, i + 1, s.group]); start = i + 1; } });
+    groups.forEach(function (b) {
+      var a0 = Math.PI - b[0] * Math.PI / n - 0.03, a1 = Math.PI - b[1] * Math.PI / n + 0.03, R2 = r - 34;
+      var p1 = pt(a0, R2), p2 = pt(a1, R2), am = (a0 + a1) / 2, t = pt(am, R2 - 14);
+      parts.push('<path class="sk-band" d="M' + p1 + ' A' + R2 + ' ' + R2 + ' 0 0 1 ' + p2 + '"/>');
+      parts.push('<text class="sk-group" x="' + t[0].toFixed(1) + '" y="' + (t[1] + 3).toFixed(1) + '" text-anchor="middle">' + b[2].toUpperCase() + '</text>');
+    });
+    function needle(v, cls) { var a = Math.PI * (1 - (v + 1) / 2), e = pt(a, R - 8); return '<line class="' + cls + '" x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '"/>'; }
+    if (cur.wind && SK_WIND[cur.wind.direction] !== undefined) parts.push(needle(SK_WIND[cur.wind.direction], 'sk-wind'));
+    parts.push(needle(cur.tilt || 0, 'sk-needle'));
+    parts.push('<circle class="sk-hub" cx="' + cx + '" cy="' + cy + '" r="9"/>');
+    parts.push('<text class="sk-end" x="' + (cx - R) + '" y="' + (cy + 28) + '">← defensief</text>');
+    parts.push('<text class="sk-end" x="' + (cx + R) + '" y="' + (cy + 28) + '" text-anchor="end">cyclisch →</text>');
+    parts.push('<text class="sk-label" x="' + cx + '" y="' + (cy + 28) + '" text-anchor="middle">evenwicht</text>');
+    $('sk-dial').innerHTML = '<svg class="sk-svg' + (narrow ? ' narrow' : '') + '" viewBox="' + (narrow ? '-30 0 660 290' : '-60 20 720 270') + '" role="img" aria-label="Sectorkompas: het team ' + cur.tilt_words + '">' + parts.join('') + '</svg>';
+    var w = cur.wind, windText = '';
+    if (w) windText = w.direction === 'evenwicht' ? '; de markt koos de voorbije periode geen kant' : '; de markt beloonde de voorbije periode ' + w.direction;
+    $('sk-line').textContent = 'Het team ' + cur.tilt_words + windText + '.';
+    $('sk-stamp').textContent = 'gemeten ' + formatDateTime(cur.observed_at) + (w ? ' · marktwind ' + w.as_of : ' · geen gebronde marktwind');
+    $('sk-gold').innerHTML = cur.gold ? '<span class="dot n-' + cur.gold.stance + '"></span><span>Goud, je verzekering:</span><span class="pill stance-' + cur.gold.stance + '">' + cur.gold.stance + '</span><span class="fine">' + cur.gold.reason + ' (' + cur.gold.source + ')</span>' : '';
+    $('sk-why').innerHTML = cur.note + (w ? '<br><span class="fine">Marktwind: ' + w.evidence + ' (' + w.source + ')</span>' : '');
+    var moved = [];
+    if (prev) {
+      var was = {};
+      prev.sectors.forEach(function (s) { was[s.key] = s.stance; });
+      S.forEach(function (s) { if (was[s.key] && was[s.key] !== s.stance) moved.push((SK_RANK[s.stance] > SK_RANK[was[s.key]] ? '▲ ' : '▼ ') + s.name + ' naar ' + s.stance + ' (was ' + was[s.key] + ')'); });
+      if (prev.gold && cur.gold && prev.gold.stance !== cur.gold.stance) moved.push('Goud naar ' + cur.gold.stance + ' (was ' + prev.gold.stance + ')');
+    }
+    $('sk-moved').textContent = !prev ? 'Eerste meting.' : (moved.length ? moved.join(' · ') : 'Geen sector veranderde van stand sinds ' + formatDateTime(prev.observed_at) + '.');
+    $('sk-rows').innerHTML = S.map(function (s) {
+      return '<div class="detail-row rose-row"><span class="dot n-' + s.stance + '"></span>' +
+        '<div class="rose-head"><strong>' + s.name + '</strong><span class="pill stance-' + s.stance + '">' + s.stance + '</span><span class="rose-move">' + s.group + (s.positions && s.positions.length ? ' · jij: ' + s.positions.join(', ') : '') + '</span></div>' +
+        '<div class="rose-why">' + s.reason + ' <span class="fine">(' + s.source + ') · ' + s.examples + '</span></div></div>';
     }).join('');
+    renderNews();
   }
 
   // ---- Risicoweer: every evening reading of the monitors, as colour -----
@@ -1176,7 +1242,7 @@
     on('sell_proposals', function (all) { renderSell(all[0] || null); }, true);
     on('scenario_monitor', function (all) { state.scenAll = all; state.scenarios = all[0] || null; renderRadar(); renderWeather(); }, true);
     on('bubble_monitor', function (all) { state.bubbleAll = all; state.bubble = all[0] || null; renderRadar(); renderWeather(); }, true);
-    on('compass', renderCompass, true);
+    on('sector_compass', renderSector, true);
     on('playbooks', renderPlaybooks);
     on('playbook_reviews', renderReview, true);
     on('scorecard', renderScorecard, true);

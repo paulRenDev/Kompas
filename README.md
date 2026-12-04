@@ -238,6 +238,52 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Het Sectorkompas vervangt de Kompasroos (4/12/2026)
+
+Paul, 4/12: "mijn kompas bovenaan vind ik niet relevant. zou je een voorstel
+kunen doen voor een kompas dat uiteenlopende sectoren behandeld en misschien
+defensief en dunamishc verwerktn". Na een schets en drie vragen van Paul
+(logische volgorde? is luxe geen blijvertje? vastgoed dynamisch?) koos het
+team, met Farahs laatste blik erop, voor dit ontwerp
+(`kompas/core/sector_compass.py`, collectie `sector_compass/{datum}`):
+
+- **Elf sectoren op één wijzerplaat, van defensief naar cyclisch.** De
+  volgorde volgt de drie groepen van Morningstar, een publieke indeling die
+  Paul kan nagaan:
+  - defensief: nutsbedrijven, basisconsumptie, gezondheidszorg;
+  - gevoelig: telecom en media, energie, industrie, technologie;
+  - cyclisch: grondstoffen, consument (niet-essentieel), financiële,
+    vastgoed.
+
+  Het rechteruiteinde heet "cyclisch", niet "dynamisch": de as meet hoe
+  sterk een sector meebeweegt met economie en rente, niet hoe hard hij
+  groeit. Vastgoed staat daarom rechts, omdat het vooral aan de rente hangt.
+  Luxe zit binnen "Consument (niet-essentieel)", samen met auto's,
+  webwinkels en reizen. Luxe is gevoeliger dan het lijkt: veel klanten zijn
+  niet echt rijk, het vermogen van rijke klanten volgt de beurs, en China
+  weegt zwaar.
+- **De kleur van een sector is het oordeel van het team:** positief, neutraal
+  of voorzichtig, met één zin en een bron. Een stand verandert alleen op een
+  gebronnd feit, nooit op een rode dag.
+- **De rode naald wordt berekend, niet gekozen** (`team_tilt`). Positief op
+  een defensieve sector of voorzichtig op een cyclische trekt ze naar links.
+  Het team kan de naald dus niet los van zijn eigen oordelen zetten.
+- **De stippellijn is de marktwind:** naar welke kant de markt de voorbije
+  periode bewoog, uit een gebronnd overzicht van sectorrendementen. Zonder
+  bron is er geen wind; niets wordt ingevuld.
+- **Een stip betekent dat Paul daar een gerichte positie heeft**
+  (`SECTOR_FUNDS`): HLTW voor zorg, COSW voor basisconsumptie, CEBS voor
+  grondstoffen, INRE voor nutsbedrijven, NUCL voor energie. IWDA en IWVL
+  zitten in elke sector en krijgen geen stip. Er staan geen bedragen of
+  gewichten bij.
+- **Goud is geen sector maar verzekering.** Het krijgt een eigen klein lampje
+  met een stand.
+
+De oude Kompasroos (`kompas/core/compass.py`, collectie `compass`) wordt niet
+meer geschreven en niet meer getoond; de oude metingen blijven bewaard. Tot
+de eerste avondronde met elf sectoroordelen toont de pagina een korte
+melding in plaats van een lege plaat.
+
 ## Geen nieuwe aandelen met een beperkt budget, en een scorekaart die werkt (4/12/2026)
 
 Paul, 4/12: "Echt niet in copper stappen? Weinig zin om met beperkt budget in

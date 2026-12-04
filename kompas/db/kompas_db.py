@@ -582,3 +582,35 @@ def playbook_score_doc(score: "PlaybookScore") -> dict:
         "source": score.source.strip(),
         "observed_at": score.scored_at,
     }
+
+
+def sector_compass_doc(reading: "SectorReading", held_tickers: set[str] | None = None) -> dict:
+    """`sector_compass/{date}` -- the Sectorkompas, see kompas/core/sector_compass.py.
+    `held_tickers`: the tickers in wallet-positions, for the position dots."""
+    from kompas.core.sector_compass import (SECTOR_FUNDS, SECTORS, positions_x, team_tilt, tilt_words,
+                                            validate_sector_reading)
+
+    result = validate_sector_reading(reading)
+    if not result.ok:
+        raise ValueError(f"sector reading failed validation, not writing: {result.errors}")
+    held = held_tickers or set()
+    by_key = {s.key: s for s in reading.stances}
+    x = positions_x()
+    tilt = team_tilt(reading.stances)
+    return {
+        "path": f"sector_compass/{reading.observed_at[:10]}",
+        "note": reading.note.strip(),
+        "observed_at": reading.observed_at,
+        "tilt": tilt,
+        "tilt_words": tilt_words(tilt),
+        "sectors": [
+            {"key": k, "name": SECTORS[k][0], "group": SECTORS[k][1], "examples": SECTORS[k][2], "x": x[k],
+             "stance": by_key[k].stance, "reason": by_key[k].reason.strip(), "source": by_key[k].source.strip(),
+             "positions": sorted(t for t, sec in SECTOR_FUNDS.items() if sec == k and t in held)}
+            for k in SECTORS
+        ],
+        "gold": {"stance": reading.gold.stance, "reason": reading.gold.reason.strip(), "source": reading.gold.source.strip()},
+        "wind": ({"direction": reading.wind.direction, "evidence": reading.wind.evidence.strip(),
+                  "source": reading.wind.source.strip(), "as_of": reading.wind.as_of.strip()}
+                 if reading.wind else None),
+    }
