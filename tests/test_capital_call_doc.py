@@ -35,3 +35,12 @@ class TestCapitalCallDoc(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEntryInDoc(unittest.TestCase):
+    def test_entry_is_written(self):
+        from kompas.core.capital_call import EntryPrice
+        call = _valid_call(capital_view=CapitalView(action="verhoog_bestaand", reasoning="x", trigger="y"), subject="CEBS",
+                           entry=EntryPrice("EUR 25,80", "EUR 108,42", "Euronext", "2026-12-03"))
+        self.assertEqual(capital_call_doc(call)["entry"]["as_of"], "2026-12-03")
+        self.assertNotIn("entry", capital_call_doc(_valid_call()))

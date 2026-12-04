@@ -1,6 +1,8 @@
 import unittest
 
-from kompas.core.capital_call import CapitalCall, validate_capital_call
+from kompas.core.capital_call import CapitalCall, EntryPrice, validate_capital_call
+
+ENTRY = EntryPrice('EUR 25,80 (slot 3/12)', 'EUR 108,42 (slot 3/12)', 'Euronext', '2026-12-03')
 from kompas.core.signal import CapitalView
 
 
@@ -58,7 +60,7 @@ class TestValidateCapitalCall(unittest.TestCase):
     def test_nieuwe_positie_with_subject_passes(self):
         result = validate_capital_call(_valid_call(
             capital_view=CapitalView(action="nieuwe_positie", reasoning="x", trigger="y"),
-            subject="MP Materials",
+            subject="MP Materials", entry=ENTRY,
         ))
         self.assertTrue(result.ok, msg=result.errors)
 
@@ -67,7 +69,7 @@ class TestValidateCapitalCall(unittest.TestCase):
 def _buy(subject, reasoning="Koper via de mijnen."):
     return _valid_call(
         capital_view=CapitalView(action="nieuwe_positie", reasoning=reasoning, trigger="Vervalt bij een akkoord."),
-        subject=subject,
+        subject=subject, entry=ENTRY,
     )
 
 
@@ -87,3 +89,14 @@ class TestUntradable(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEntryPrice(unittest.TestCase):
+    def test_buy_call_needs_entry_prices(self):
+        buy = _valid_call(capital_view=CapitalView(action="verhoog_bestaand", reasoning="x", trigger="y"), subject="CEBS")
+        self.assertFalse(validate_capital_call(buy).ok)
+        self.assertTrue(validate_capital_call(_valid_call(capital_view=CapitalView(action="verhoog_bestaand", reasoning="x", trigger="y"),
+                                                          subject="CEBS", entry=ENTRY)).ok)
+
+    def test_wait_needs_no_entry(self):
+        self.assertTrue(validate_capital_call(_valid_call()).ok)

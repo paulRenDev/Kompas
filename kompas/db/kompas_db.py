@@ -411,6 +411,10 @@ def capital_call_doc(call: CapitalCall) -> dict:
             "trigger": call.capital_view.trigger,
         },
         "observed_at": call.observed_at,
+        **({"entry": {"instrument_close": call.entry.instrument_close.strip(),
+                      "iwda_close": call.entry.iwda_close.strip(),
+                      "source": call.entry.source.strip(), "as_of": call.entry.as_of.strip()}}
+           if call.entry else {}),
     }
 
 

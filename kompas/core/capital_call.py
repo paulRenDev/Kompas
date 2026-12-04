@@ -58,11 +58,24 @@ from kompas.core.signal import CAPITAL_VIEW_ACTIONS, CapitalView
 
 
 @dataclass(frozen=True)
+class EntryPrice:
+    """The prices on the day a buy call is made, so the scorecard can judge it
+    later with only TODAY's close. Farah's first weeks of scoring found no
+    free source for old closes: every score read "onbekend" (4/12/2026).
+    A current quote is easy to find; an old one is not."""
+    instrument_close: str  # as reported, e.g. "EUR 25,80 (slot 3/12)"
+    iwda_close: str  # IWDA, same day, any listing, e.g. "EUR 108,42 (slot 3/12, Amsterdam)"
+    source: str
+    as_of: str  # the trading day of both closes, YYYY-MM-DD
+
+
+@dataclass(frozen=True)
 class CapitalCall:
     capital_view: CapitalView
     observed_at: str  # RFC3339
     considered: list[str] = field(default_factory=list)  # subjects/signal_ids weighed this cycle
     subject: str | None = None  # the name this call is about; None for a genuine "nothing stands out"
+    entry: EntryPrice | None = None  # required on a buy call, see EntryPrice
 
 
 # Instruments Paul cannot buy at his brokers (MeDirect, Bolero), keyed by
@@ -132,6 +145,13 @@ def validate_capital_call(call: CapitalCall) -> CapitalCallValidationResult:
             f"capital_view {cv.action!r} vereist een subject -- een actie zonder naam "
             "is geen echt standpunt"
         )
+    if cv.action in ("nieuwe_positie", "verhoog_bestaand"):
+        e = call.entry
+        if e is None or not (e.instrument_close.strip() and e.iwda_close.strip() and e.source.strip() and e.as_of.strip()):
+            errors.append(
+                "een koopcall legt de slotkoers van het instrument en van IWDA vast, met bron en datum "
+                "(entry): zonder die prijzen kan de scorekaart de call later niet beoordelen"
+            )
     for ticker in untradable_mentions(call):
         isin, why = KNOWN_UNTRADABLE[ticker]
         errors.append(

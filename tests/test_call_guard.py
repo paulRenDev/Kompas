@@ -47,5 +47,23 @@ class TestCallGuard(unittest.TestCase):
                          ["2026-09-28T16:16:00+00:00", "2026-10-04T07:40:00+00:00"])
 
 
+class TestNoNewSingleStocks(unittest.TestCase):
+    def test_new_single_stock_rejected(self):
+        g = CallGuard(ticker="CMBT", is_fund=False, dip_call=False, action="nieuwe_positie")
+        self.assertTrue(any("losse aandelen" in e for e in guard_errors(g, [], [], "2026-12-04")))
+
+    def test_new_fund_needs_a_gap(self):
+        g = CallGuard(ticker="WIRE", is_fund=True, dip_call=False, action="nieuwe_positie",
+                      thesis_share=0.9, look_through="netten 90% (factsheet)")
+        self.assertTrue(any("gat" in e or "thema" in e for e in guard_errors(g, [], [], "2026-12-04")))
+        ok = CallGuard(ticker="WIRE", is_fund=True, dip_call=False, action="nieuwe_positie",
+                       thesis_share=0.9, look_through="netten 90% (factsheet)", theme_gap="stroomnetten: geen positie dekt ze")
+        self.assertEqual(guard_errors(ok, [], [], "2026-12-04"), [])
+
+    def test_adding_to_a_held_fund_is_fine(self):
+        g = CallGuard(ticker="CEBS", is_fund=True, dip_call=False, thesis_share=0.95, look_through="kopermijnen 95% (factsheet)")
+        self.assertEqual(guard_errors(g, [], [], "2026-12-04"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

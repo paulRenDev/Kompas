@@ -27,6 +27,14 @@ can't skip them:
   MIN_THESIS_SHARE, say what drives the rest.
 - THIRD TIME NEEDS A SCORECARD: a third idea on the same ticker within
   REPEAT_WINDOW_DAYS must cite the scorecard of the earlier attempts.
+
+And Paul's own rule, 4/12/2026: "Weinig zin om met beperkt budget in nieuwe
+aandelen te stappen". After the team proposed Euronext and CMB.TECH, two new
+single stocks, while CEBS, his own copper fund, came second:
+- NO NEW SINGLE STOCKS: a new position must be a fund, never a single stock.
+- A NEW FUND MUST FILL A GAP: it needs theme_gap, naming the theme that none
+  of his positions covers. Otherwise the money goes into what he already holds.
+Paul can lift this himself; the team never does.
 """
 
 from __future__ import annotations
@@ -82,16 +90,24 @@ class CallGuard:
     ticker: str
     is_fund: bool
     dip_call: bool  # is the why-now a drop in price?
+    action: str = "verhoog_bestaand"  # the call's capital_view.action
     floor_days: int = 0  # Mila: trading days without a new closing low, from a sourced chart
     floor_source: str = ""
     drop_reason_resolved: str = ""  # or: the sourced fact that ended the drop's cause
     thesis_share: float | None = None  # funds: share of holdings that follows the thesis
     look_through: str = ""  # funds: what the share is made of, and what drives the rest, with the factsheet date
     scorecard_refs: list[str] = field(default_factory=list)  # scorecard docs of earlier attempts
+    theme_gap: str = ""  # new fund only: the theme none of Paul's positions covers
 
 
 def guard_errors(g: CallGuard, playbooks: list[dict], calls: list[dict], today: str) -> list[str]:
     errors: list[str] = []
+    if g.action == "nieuwe_positie" and not g.is_fund:
+        errors.append(f"{g.ticker}: geen nieuwe losse aandelen met een beperkt budget (Paul, 4/12); "
+                      "kies uit wat hij al heeft, of een fonds dat een echt gat vult")
+    if g.action == "nieuwe_positie" and g.is_fund and not g.theme_gap.strip():
+        errors.append(f"{g.ticker}: een nieuw fonds moet een thema vullen dat geen enkele positie dekt; "
+                      "anders gaat het geld naar wat hij al heeft")
     for key in playbook_blocks(g.ticker, playbooks):
         errors.append(f"{g.ticker}: het draaiboek {key} zegt 'mijd'; de call mag het niet tegenspreken")
     if g.dip_call:

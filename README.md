@@ -238,6 +238,49 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Geen nieuwe aandelen met een beperkt budget, en een scorekaart die werkt (4/12/2026)
+
+Paul, 4/12: "Echt niet in copper stappen? Weinig zin om met beperkt budget in
+nieuwe aandelen te stappen".
+
+Wat het team terugvond:
+- **De calls van eind november en begin december waren nieuwe losse
+  aandelen:** Euronext (vanaf 25/11) en CMB.TECH (vanaf 1/12). CEBS, Pauls
+  eigen fonds met kopermijnen, eindigde op 4/12 als tweede.
+- **Twee van de drie redenen tegen CEBS waren huiswerk, geen oordeel.** De
+  controles "vallend mes" en "kijk door het fonds" sloegen aan omdat het team
+  geen grafiek en geen factsheet van het fonds had opgehaald. De derde reden
+  was wel inhoudelijk: wat koper deed zakken (een sterke dollar, de Fed op
+  9/12) was nog niet weg.
+- **De regel voor acute risicoscenario's duwde naar nieuwe namen.** De call
+  moest iets kiezen dat beschermt tegen het acute olie-scenario. Niets wat
+  Paul heeft, deed dat binnen zijn plafond, en zo kwam een tankerrederij in
+  beeld.
+- **De scorekaart werkte niet.** Alle 53 call-scores stonden op "onbekend":
+  met gratis bronnen vond de wekelijkse sessie geen oude slotkoersen terug.
+
+Wat er verandert:
+- **Geen nieuwe losse aandelen** (`kompas/core/call_guard.py`). Een nieuwe
+  positie moet een fonds zijn, met `theme_gap`: het thema dat geen enkele
+  positie van Paul dekt. Anders gaat het geld naar wat hij al heeft. Alleen
+  Paul kan die regel opheffen.
+- **Huiswerk is geen reden om af te wijzen.** Gaat het om een fonds dat Paul
+  al heeft, dan haalt het team zelf de factsheet en de grafiek op, bij de
+  uitgever en de beurs. Pas als dat echt niet lukt, mag ontbrekende data een
+  reden zijn, en dan zegt de call dat letterlijk.
+- **Acuut scenario: bescherming uit wat Paul al heeft.** Bij een acuut
+  scenario zoekt de call de bescherming eerst in zijn eigen posities, of in
+  goud zolang er ruimte is onder het plafond voor verzekering. Helpt niets
+  daarvan, dan zegt de call welk deel van de portefeuille de klap al opvangt,
+  en kiest hij de beste kans binnen wat Paul heeft. Nooit een nieuw aandeel
+  om te beschermen.
+- **De scorekaart legt de koers vast op de dag van de call.** Elke koopcall
+  bewaart nu de slotkoers van het instrument en van IWDA, met bron en datum
+  (`EntryPrice`, verplicht in `validate_capital_call`). Bij het scoren is dan
+  alleen de koers van vandaag nodig, en die is wel gratis te vinden. De
+  ideeën van vóór 4/12 hebben geen vastgelegde koers. Die blijven
+  "onbekend", eerlijk gezegd, en worden niet opnieuw geprobeerd.
+
 ## De NUCL-misser: vier vragen voor elke koopcall (16/11/2026)
 
 Paul, 16/11: "die uranium [...] was toch een misser hoor. dat gaan we moeten
