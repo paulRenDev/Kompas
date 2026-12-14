@@ -207,26 +207,41 @@
   /* Sectorkompas */
   .sk { display: grid; gap: 8px; }
   .sk-line { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); margin: 0; }
-  .sk-svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
-  .sk-seg { fill: var(--st-none); } .sk-seg.s-positief { fill: var(--st-ok); } .sk-seg.s-voorzichtig { fill: var(--st-watch); }
-  .sk-label { font-family: var(--body); font-size: 12px; fill: var(--text); }
-  .sk-group { font-family: var(--display); font-weight: 800; font-size: 9px; letter-spacing: 1.2px; fill: var(--muted); }
-  .sk-band { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .5; }
-  .sk-end { font-family: var(--display); font-weight: 800; font-size: 13px; fill: var(--ink); }
-  .sk-svg.narrow .sk-label { font-size: 21px; } .sk-svg.narrow .sk-end { font-size: 22px; } .sk-svg.narrow .sk-group { font-size: 15px; }
-  .sk-pos { fill: var(--ink); }
-  .sk-needle { stroke: var(--coral); stroke-width: 6; stroke-linecap: round; }
-  .sk-wind { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
-  .sk-hub { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
-  .sk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
-  .sk-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-  .dot.n-positief { background: var(--st-ok); } .dot.n-voorzichtig { background: var(--st-watch); } .dot.n-neutraal { background: var(--st-none); }
-  .sk-key-pos { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); display: inline-block; }
-  .sk-key-needle { width: 18px; height: 3px; border-radius: 2px; background: var(--coral); display: inline-block; }
-  .sk-key-wind { width: 18px; border-top: 2px dashed var(--ink); display: inline-block; }
-  .sk-gold { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--text); }
-  .sk-gold:empty { display: none; }
+  /* Marktkaart (Paul, 14/12: the fan "gaat alle kanten uit"). After a survey
+     of retail and professional platforms, the team chose the plainest form:
+     the market in one sentence, then every sector in a two-by-three grid --
+     do you hold it, and how does the team see it. Each cell says what it
+     means: wind mee, let op, kans, laat liggen. */
+  .mk-state { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); margin: 0; line-height: 1.45; }
+  .mk-state .fine { font-family: var(--body); font-weight: 400; }
+  .mk { display: grid; grid-template-columns: 7.2rem repeat(3, minmax(0,1fr)); gap: 6px; }
+  .mk-colhead { font-family: var(--label); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+  .mk-rowhead { font-family: var(--display); font-weight: 700; font-size: 13px; color: var(--ink); padding: 10px 4px; line-height: 1.3; }
+  .mk-rowhead .fine { display: block; font-family: var(--body); font-weight: 400; }
+  .mk-cell { border-radius: 10px; padding: 9px 10px 10px; background: var(--sunken); border: 1px solid var(--border2); display: grid; align-content: start; gap: 6px; min-height: 64px; min-width: 0; }
+  .mk-cap { font-family: var(--label); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .mk-cap .mk-sub { display: none; font-family: var(--body); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .mk-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mk-chip { font-size: 12.5px; line-height: 1.3; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .mk-chip b { font-family: var(--display); font-weight: 700; font-size: 11px; color: var(--muted); margin-left: 3px; }
+  .mk-chip .up { color: var(--teal); font-weight: 700; } .mk-chip .down { color: var(--brass); font-weight: 700; }
+  .mk-empty { font-size: 12px; color: var(--dim); }
+  .mk-cell.c-wind { background: var(--teal-bg); border-color: transparent; } .mk-cell.c-wind .mk-cap { color: var(--teal); }
+  .mk-cell.c-letop { background: var(--brass-bg); border-color: transparent; } .mk-cell.c-letop .mk-cap { color: var(--brass); }
+  .mk-cell.c-kans { background: var(--surface); border: 2px solid var(--coral); } .mk-cell.c-kans .mk-cap { color: var(--coral-text); }
+  .mk-cell.c-rest { background: transparent; border-style: dashed; }
+  .mk-foot { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  @media (max-width: 560px) {
+    .mk { grid-template-columns: 1fr; }
+    .mk-colhead, .mk-rowhead { display: none; }
+    .mk-cap .mk-sub { display: inline; }
+    .mk-cell { min-height: 0; }
+    .mk-cell.c-kans { order: 1; } .mk-cell.c-wind { order: 2; } .mk-cell.c-letop { order: 3; } .mk-cell.c-houden { order: 4; } .mk-cell.c-rest { order: 5; }
+  }
   .sk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .dot.n-positief { background: var(--st-ok); } .dot.n-voorzichtig { background: var(--st-watch); } .dot.n-neutraal { background: var(--st-none); }
+  .mk-pick { font-size: 13.5px; color: var(--ink); line-height: 1.5; margin: 0; }
+  .mk-pick a { font-weight: 700; }
   .sk-box { background: var(--sunken); border-radius: 10px; padding: 10px 12px; }
   .sk-box .prose { font-size: 13px; }
   @media (max-width: 560px) { .sk-boxes { grid-template-columns: 1fr; } }
@@ -523,20 +538,20 @@
     </section>
 
     <section id="sector-section">
-      <div class="section-label"><span>3 · Sectorkompas — van defensief naar cyclisch</span><span id="sk-stamp"></span></div>
+      <div class="section-label"><span>3 · Marktkaart — waar de markt staat, waar jij staat</span><span id="sk-stamp"></span></div>
       <div class="card">
         <div class="sk" id="sk" hidden>
-          <p class="sk-line" id="sk-line"></p>
-          <div id="sk-dial"></div>
-          <div class="sk-legend"><span><span class="dot n-positief"></span>positief</span><span><span class="dot n-neutraal"></span>neutraal</span><span><span class="dot n-voorzichtig"></span>voorzichtig</span><span><span class="sk-key-pos"></span>je hebt hier een positie <span class="fine">(gericht; IWDA zit overal)</span></span><span><span class="sk-key-needle"></span>teamnaald, berekend uit de kleuren</span><span><span class="sk-key-wind"></span>marktwind</span></div>
-          <div class="sk-gold" id="sk-gold"></div>
+          <p class="mk-state" id="sk-line"></p>
+          <div class="mk" id="sk-dial" role="table" aria-label="Marktkaart: elke sector naar je positie en het oordeel van het team"></div>
+          <p class="mk-pick" id="mk-pick" hidden></p>
+          <p class="mk-foot">Rij “je zit erin” telt je gerichte fondsen; IWDA zit in elke sector. ▲▼ = het oordeel veranderde sinds de vorige meting.</p>
           <div class="sk-boxes">
-            <div class="sk-box"><div class="block-label">Waarom de naald zo staat</div><p class="prose" id="sk-why"></p></div>
+            <div class="sk-box"><div class="block-label">Hoe het team de markt leest</div><p class="prose" id="sk-why"></p></div>
             <div class="sk-box"><div class="block-label">Wat bewoog sinds de vorige meting</div><p class="prose" id="sk-moved"></p></div>
           </div>
-          <details><summary>Elke sector: oordeel, reden en bron</summary><div class="more" id="sk-rows" style="gap:0"></div></details>
+          <details><summary>Elke sector en goud: oordeel, reden en bron</summary><div class="more" id="sk-rows" style="gap:0"></div></details>
         </div>
-        <p class="fine" id="sk-wait" style="margin:0">Het Sectorkompas verschijnt zodra het team zijn eerste elf sectoroordelen heeft geschreven.</p>
+        <p class="fine" id="sk-wait" style="margin:0">De marktkaart verschijnt zodra het team zijn eerste elf sectoroordelen heeft geschreven.</p>
       </div>
     </section>
 
@@ -690,7 +705,7 @@
       chips.push('<a class="chip" href="#portefeuille"><span class="dot s-' + (w.day_change_eur >= 0 ? 'up' : 'down') + '"></span><span class="k">Portefeuille</span>' + eur(w.day_change_eur) + ' op de dag</a>');
     }
     var sk = (state.sectorAll || [])[0];
-    if (sk && sk.tilt_words) chips.push('<a class="chip" href="#sector-section"><span class="dot"></span><span class="k">Sectorkompas</span>' + sk.tilt_words + '</a>');
+    if (sk && sk.tilt_words) chips.push('<a class="chip" href="#sector-section"><span class="dot"></span><span class="k">Marktkaart</span>' + sk.tilt_words + '</a>');
     $('brief-chips').innerHTML = chips.join('');
 
     var head;
@@ -927,9 +942,9 @@
       cp.sectors.forEach(function (t) { was[t.key] = t.stance; });
       cc.sectors.forEach(function (t) {
         if (was[t.key] && was[t.key] !== t.stance) add(t.stance === 'positief' ? 'up' : (t.stance === 'voorzichtig' ? 'naderend' : 'waakzaam'),
-          '<a href="#sector-section">Sectorkompas: ' + t.name + ' naar ' + t.stance + ' (was ' + was[t.key] + ')</a>');
+          '<a href="#sector-section">Marktkaart: ' + t.name + ' naar ' + t.stance + ' (was ' + was[t.key] + ')</a>');
       });
-      if (cp.tilt_words !== cc.tilt_words) add('waakzaam', 'Sectorkompas: het team ' + cc.tilt_words + ' (was: ' + cp.tilt_words + ')');
+      if (cp.tilt_words !== cc.tilt_words) add('waakzaam', 'Marktkaart: het team ' + cc.tilt_words + ' (was: ' + cp.tilt_words + ')');
     }
     var fresh = (state.events || []).filter(function (e) { return isNew(e.observed_at); });
     var subjects = [];
@@ -955,61 +970,62 @@
   // defensive and dynamic. Eleven sectors in Morningstar's three groups, the
   // team's stance as colour, a needle computed from those stances, the market
   // wind only when sourced, a dot where he holds a targeted position.
-  var SK_WIND = { defensief: -0.6, evenwicht: 0, cyclisch: 0.6 };
   var SK_RANK = { voorzichtig: 0, neutraal: 1, positief: 2 };
-  // Phones: bigger type, long names over two lines.
-  var SK_SHORT = { nutsbedrijven: ['Nuts-', 'bedrijven'], basisconsumptie: ['Basis-', 'consumptie'], gezondheidszorg: ['Gezondheids-', 'zorg'],
-    telecom_media: ['Telecom', '& media'], technologie: ['Techno-', 'logie'], grondstoffen: ['Grond-', 'stoffen'],
-    consument: ['Consument', '(niet-essentieel)'], financiele: ['Finan-', 'ciële'] };
+  // The grid: rows = held or not, columns = the team's stance.
+  var MK_COLS = ['voorzichtig', 'neutraal', 'positief'];
+  var MK_CELL = {
+    'in-positief': { cls: 'c-wind', cap: 'Wind mee', sub: 'je zit erin, het team is positief' },
+    'in-neutraal': { cls: 'c-houden', cap: 'Houden', sub: 'je zit erin, het team is neutraal' },
+    'in-voorzichtig': { cls: 'c-letop', cap: 'Let op', sub: 'je zit erin, het team is voorzichtig' },
+    'uit-positief': { cls: 'c-kans', cap: 'Kans', sub: 'je zit er niet in, het team is positief' },
+    'uit-neutraal': { cls: 'c-rest', cap: 'Geen haast', sub: 'je zit er niet in, het team is neutraal' },
+    'uit-voorzichtig': { cls: 'c-rest', cap: 'Laat liggen', sub: 'je zit er niet in, het team is voorzichtig' }
+  };
   function renderSector(all) {
     state.sectorAll = all;
     var cur = all[0], prev = all[1];
     $('sk').hidden = !cur;
     $('sk-wait').hidden = !!cur;
     if (!cur) { renderNews(); return; }
-    var S = cur.sectors, n = S.length, cx = 300, cy = 250, R = 200, r = 120, parts = [];
-    var narrow = window.matchMedia && window.matchMedia('(max-width: 560px)').matches;
-    function pt(a, rad) { return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)]; }
-    S.forEach(function (s, i) {
-      var a0 = Math.PI - i * Math.PI / n, a1 = Math.PI - (i + 1) * Math.PI / n, g = 0.012;
-      var p1 = pt(a0 - g, R), p2 = pt(a1 + g, R), p3 = pt(a1 + g, r), p4 = pt(a0 - g, r);
-      parts.push('<path class="sk-seg s-' + s.stance + '" d="M' + p1 + ' A' + R + ' ' + R + ' 0 0 1 ' + p2 + ' L' + p3 + ' A' + r + ' ' + r + ' 0 0 0 ' + p4 + ' Z"><title>' + s.name + ': ' + s.stance + '</title></path>');
-      var am = (a0 + a1) / 2, t = pt(am, R + 14), c = Math.cos(am);
-      var anchor = c > 0.15 ? 'start' : (c < -0.15 ? 'end' : 'middle');
-      if (narrow && SK_SHORT[s.key]) {
-        var l = SK_SHORT[s.key], y0 = t[1] - (Math.sin(am) > 0.9 ? 14 : 4);
-        parts.push('<text class="sk-label" x="' + t[0].toFixed(1) + '" y="' + y0.toFixed(1) + '" text-anchor="' + anchor + '"><tspan x="' + t[0].toFixed(1) + '">' + l[0] + '</tspan><tspan x="' + t[0].toFixed(1) + '" dy="1.05em">' + l[1] + '</tspan></text>');
-      } else {
-        parts.push('<text class="sk-label" x="' + t[0].toFixed(1) + '" y="' + (t[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + s.name + '</text>');
-      }
-      if ((s.positions || []).length) { var d = pt(am, r - 12); parts.push('<circle class="sk-pos" cx="' + d[0].toFixed(1) + '" cy="' + d[1].toFixed(1) + '" r="4"><title>' + s.positions.join(', ') + '</title></circle>'); }
+    var S = cur.sectors, was = {};
+    if (prev) prev.sectors.forEach(function (s) { was[s.key] = s.stance; });
+    var items = S.map(function (s) {
+      return { name: s.name, stance: s.stance, held: (s.positions || []).length > 0, tickers: s.positions || [], before: was[s.key] };
     });
-    var groups = [], start = 0;
-    S.forEach(function (s, i) { if (i === S.length - 1 || S[i + 1].group !== s.group) { groups.push([start, i + 1, s.group]); start = i + 1; } });
-    groups.forEach(function (b) {
-      var a0 = Math.PI - b[0] * Math.PI / n - 0.03, a1 = Math.PI - b[1] * Math.PI / n + 0.03, R2 = r - 34;
-      var p1 = pt(a0, R2), p2 = pt(a1, R2), am = (a0 + a1) / 2, t = pt(am, R2 - 14);
-      parts.push('<path class="sk-band" d="M' + p1 + ' A' + R2 + ' ' + R2 + ' 0 0 1 ' + p2 + '"/>');
-      parts.push('<text class="sk-group" x="' + t[0].toFixed(1) + '" y="' + (t[1] + 3).toFixed(1) + '" text-anchor="middle">' + b[2].toUpperCase() + '</text>');
-    });
-    function needle(v, cls) { var a = Math.PI * (1 - (v + 1) / 2), e = pt(a, R - 8); return '<line class="' + cls + '" x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '"/>'; }
-    if (cur.wind && SK_WIND[cur.wind.direction] !== undefined) parts.push(needle(SK_WIND[cur.wind.direction], 'sk-wind'));
-    parts.push(needle(cur.tilt || 0, 'sk-needle'));
-    parts.push('<circle class="sk-hub" cx="' + cx + '" cy="' + cy + '" r="9"/>');
-    parts.push('<text class="sk-end" x="' + (cx - R) + '" y="' + (cy + 28) + '">← defensief</text>');
-    parts.push('<text class="sk-end" x="' + (cx + R) + '" y="' + (cy + 28) + '" text-anchor="end">cyclisch →</text>');
-    parts.push('<text class="sk-label" x="' + cx + '" y="' + (cy + 28) + '" text-anchor="middle">evenwicht</text>');
-    $('sk-dial').innerHTML = '<svg class="sk-svg' + (narrow ? ' narrow' : '') + '" viewBox="' + (narrow ? '-30 0 660 290' : '-60 20 720 270') + '" role="img" aria-label="Sectorkompas: het team ' + cur.tilt_words + '">' + parts.join('') + '</svg>';
+    if (cur.gold) items.push({ name: 'Goud', stance: cur.gold.stance, held: true, tickers: ['GOLD'], before: prev && prev.gold ? prev.gold.stance : undefined });
+    function chip(it) {
+      var arrow = it.before && it.before !== it.stance ? (SK_RANK[it.stance] > SK_RANK[it.before] ? ' <span class="up" title="was ' + it.before + '">▲</span>' : ' <span class="down" title="was ' + it.before + '">▼</span>') : '';
+      return '<span class="mk-chip">' + it.name + (it.tickers.length ? '<b>' + it.tickers.join(' · ') + '</b>' : '') + arrow + '</span>';
+    }
+    function cell(row, col) {
+      var c = MK_CELL[row + '-' + col];
+      var list = items.filter(function (it) { return (it.held ? 'in' : 'uit') === row && it.stance === col; });
+      return '<div class="mk-cell ' + c.cls + '" role="cell"><div class="mk-cap">' + c.cap + ' <span class="mk-sub">· ' + c.sub + '</span></div>' +
+        (list.length ? '<div class="mk-chips">' + list.map(chip).join('') + '</div>' : '<span class="mk-empty">—</span>') + '</div>';
+    }
+    var head = '<span role="columnheader"></span>' + MK_COLS.map(function (c) { return '<span class="mk-colhead" role="columnheader"><span class="dot n-' + c + '"></span>team ' + c + '</span>'; }).join('');
+    $('sk-dial').innerHTML = head +
+      '<div class="mk-rowhead" role="rowheader">Je zit erin<span class="fine">gerichte fondsen</span></div>' + MK_COLS.map(function (c) { return cell('in', c); }).join('') +
+      '<div class="mk-rowhead" role="rowheader">Je zit er niet in<span class="fine">enkel via IWDA</span></div>' + MK_COLS.map(function (c) { return cell('uit', c); }).join('');
+    // The market in words: the team's lean plus the two risk monitors.
+    var bits = ['Het team ' + cur.tilt_words];
+    if (state.bubble && state.bubble.level) bits.push('AI-bubbel ' + state.bubble.level);
+    var sc = state.scenarios;
+    if (sc && sc.scenarios) {
+      var acute = sc.scenarios.filter(function (x) { return x.status === 'acuut'; }).length;
+      var rising = sc.scenarios.filter(function (x) { return x.status === 'stijgend'; }).length;
+      bits.push(acute ? acute + ' risico' + (acute === 1 ? '' : "'s") + ' acuut' : (rising ? rising + ' risico' + (rising === 1 ? '' : "'s") + ' stijgend, geen acuut' : 'geen risico stijgend'));
+    }
+    var kans = items.filter(function (it) { return !it.held && it.stance === 'positief'; }).length;
+    var letop = items.filter(function (it) { return it.held && it.stance === 'voorzichtig'; }).length;
+    var tail = [kans ? kans + (kans === 1 ? ' kans' : ' kansen') : 'geen kans buiten je posities', letop ? letop + ' om op te letten' : 'niets om op te letten'];
     var w = cur.wind, windText = '';
     if (w) windText = w.direction === 'evenwicht' ? '; de markt koos de voorbije periode geen kant' : '; de markt beloonde de voorbije periode ' + w.direction;
-    $('sk-line').textContent = 'Het team ' + cur.tilt_words + windText + '.';
+    $('sk-line').innerHTML = bits.join(' · ') + '.<br><span class="fine">' + tail.join(', ') + windText + '.</span>';
     $('sk-stamp').textContent = 'gemeten ' + formatDateTime(cur.observed_at) + (w ? ' · marktwind ' + w.as_of : ' · geen gebronde marktwind');
-    $('sk-gold').innerHTML = cur.gold ? '<span class="dot n-' + cur.gold.stance + '"></span><span>Goud, je verzekering:</span><span class="pill stance-' + cur.gold.stance + '">' + cur.gold.stance + '</span><span class="fine">' + cur.gold.reason + ' (' + cur.gold.source + ')</span>' : '';
     $('sk-why').innerHTML = cur.note + (w ? '<br><span class="fine">Marktwind: ' + w.evidence + ' (' + w.source + ')</span>' : '');
     var moved = [];
     if (prev) {
-      var was = {};
-      prev.sectors.forEach(function (s) { was[s.key] = s.stance; });
       S.forEach(function (s) { if (was[s.key] && was[s.key] !== s.stance) moved.push((SK_RANK[s.stance] > SK_RANK[was[s.key]] ? '▲ ' : '▼ ') + s.name + ' naar ' + s.stance + ' (was ' + was[s.key] + ')'); });
       if (prev.gold && cur.gold && prev.gold.stance !== cur.gold.stance) moved.push('Goud naar ' + cur.gold.stance + ' (was ' + prev.gold.stance + ')');
     }
@@ -1018,7 +1034,9 @@
       return '<div class="detail-row rose-row"><span class="dot n-' + s.stance + '"></span>' +
         '<div class="rose-head"><strong>' + s.name + '</strong><span class="pill stance-' + s.stance + '">' + s.stance + '</span><span class="rose-move">' + s.group + (s.positions && s.positions.length ? ' · jij: ' + s.positions.join(', ') : '') + '</span></div>' +
         '<div class="rose-why">' + s.reason + ' <span class="fine">(' + s.source + ') · ' + s.examples + '</span></div></div>';
-    }).join('');
+    }).join('') + (cur.gold ? '<div class="detail-row rose-row"><span class="dot n-' + cur.gold.stance + '"></span>' +
+        '<div class="rose-head"><strong>Goud</strong><span class="pill stance-' + cur.gold.stance + '">' + cur.gold.stance + '</span><span class="rose-move">je verzekering · jij: GOLD</span></div>' +
+        '<div class="rose-why">' + cur.gold.reason + ' <span class="fine">(' + cur.gold.source + ')</span></div></div>' : '');
     renderNews();
   }
 
@@ -1083,6 +1101,17 @@
         '</div></details>' : '') +
       '</div>';
     renderBrief();
+    renderPick();
+  }
+
+  // Under the map: what the team proposes now, linked to the call card.
+  function renderPick() {
+    var c = state.call, el = $('mk-pick');
+    if (!c) { el.hidden = true; return; }
+    var cv = c.capital_view;
+    var what = cv.action === 'wacht' ? 'wachten' : (c.gok ? 'een gok op ' + c.subject : (cv.action === 'nieuwe_positie' ? 'nieuw: ' : 'bijkopen: ') + (c.gok ? '' : c.subject || ''));
+    el.innerHTML = 'Wat het team nu voorstelt: <a href="#capital-call-section">' + what + '</a>' + (c.gok ? ' (uit het kansbudget)' : '') + '.';
+    el.hidden = false;
   }
 
   function renderCapitalCallRatio(calls) {
@@ -1493,8 +1522,8 @@
       renderPortfolio();
     });
     on('sell_proposals', function (all) { renderSell(all[0] || null); }, true);
-    on('scenario_monitor', function (all) { state.scenAll = all; state.scenarios = all[0] || null; renderRadar(); renderWeather(); }, true);
-    on('bubble_monitor', function (all) { state.bubbleAll = all; state.bubble = all[0] || null; renderRadar(); renderWeather(); }, true);
+    on('scenario_monitor', function (all) { state.scenAll = all; state.scenarios = all[0] || null; renderRadar(); renderWeather(); if ((state.sectorAll || []).length) renderSector(state.sectorAll); }, true);
+    on('bubble_monitor', function (all) { state.bubbleAll = all; state.bubble = all[0] || null; renderRadar(); renderWeather(); if ((state.sectorAll || []).length) renderSector(state.sectorAll); }, true);
     on('sector_compass', function (all) { renderSector(all); renderBrief(); }, true);
     on('playbooks', renderPlaybooks);
     on('playbook_reviews', renderReview, true);

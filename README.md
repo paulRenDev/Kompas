@@ -301,6 +301,25 @@ zoeken."
   scorekaart, de portefeuille. Een rood bolletje op een tab toont waar iets
   nieuw is sinds je laatste bezoek; de gekozen tab wordt onthouden.
 
+- De waaier verdwijnt. Paul: "ik zou ook de waaier aanpassen want die is
+  niet zo veel zeggend. of net wel maar het gaat alle kanten uit. [...] hoe
+  je visueel kan tonen wat de situatie op de markt is en de verhouding tot
+  de posities en de opportuniteiten. niet te ingewikkeld maken." Twee
+  onderzoeksagents keken naar retail-apps (Morningstar X-Ray, Simply Wall St,
+  Trading 212, getquin, ...) en professionele platformen (Finviz, RRG,
+  Fidelity-cyclus, Investment Clock, Fear & Greed, Schwab Sector Views). Beide
+  kwamen uit bij hetzelfde: de markt in woorden in plaats van een naald, en
+  het oordeel van het team naast wat je bezit. Dus de Marktkaart: bovenaan
+  de markt in één zin (de kanteling van het team, de AI-bubbel, de
+  risicoscenario's), daaronder elke sector en goud in een raster van twee
+  rijen (je zit erin / je zit er niet in) op drie kolommen (team
+  voorzichtig / neutraal / positief). Elk vak zegt wat het betekent: wind
+  mee, houden, let op, kans, geen haast, laat liggen. ▲▼ toont een
+  gewijzigd oordeel; een regel eronder zegt wat het team nu voorstelt. Een
+  over- of onderweging tegenover de wereldindex viel af: daarvoor is
+  betrouwbare sectordata per fonds en voor de index nodig, en die hebben we
+  niet. De data blijft `sector_compass`; alleen de weergave veranderde.
+
 ## Te veel remmen: vijftien keer "wacht" (14/12/2026)
 
 Paul, 14/12: "lang geleden dat het team nog eens iets aanbeval om te kopen
