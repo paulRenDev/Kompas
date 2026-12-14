@@ -125,18 +125,24 @@ def call_amount_eur(value_by_ticker: dict[str, float]) -> float:
 
 
 def cap_check(view: AllocationView, value_by_ticker: dict[str, float], ticker: str, amount_eur: float) -> tuple[bool, str]:
-    """Guardrail for an opportunity call: would adding `amount_eur` to
-    `ticker` push its sleeve past the sleeve's maximum? It never picks
-    the ticker -- the opportunity does. A ticker no sleeve claims is a new
-    position: allowed, and a reason to revisit the view once it's bought.
-    Returns (allowed, reason in plain Dutch)."""
+    """Guardrail for an opportunity call: may this sleeve receive money?
+    It never picks the ticker -- the opportunity does. A ticker no sleeve
+    claims is a new position: allowed, and a reason to revisit the view once
+    it's bought. Returns (allowed, reason in plain Dutch).
+
+    Since 14/12/2026 the cap is tested BEFORE the purchase. Tested after it,
+    one purchase of call_amount_eur (5% of a small portfolio) put Defensief
+    and Waarde at 18.5% for every call, over their 15% cap, so a guardrail had
+    become a ban. Now a sleeve under its cap may receive; the next purchase
+    then goes elsewhere by itself. `amount_eur` only feeds the reason."""
     sleeve = next((s for s in view.sleeves if ticker in s.holdings), None)
     if sleeve is None:
         return True, f"{ticker} valt buiten de huidige sleeves -- nieuwe positie, de verdeling wordt na aankoop herzien"
-    after = dict(value_by_ticker)
-    after[ticker] = after.get(ticker, 0.0) + amount_eur
-    total = sum(after.values())
-    w = sum(after.get(t, 0.0) for t in sleeve.holdings) / total * 100 if total else 0.0
-    if w > sleeve.high_pct:
-        return False, f"{sleeve.name} zou op {w:.1f}% komen, boven het plafond van {sleeve.high_pct:g}%"
-    return True, f"{sleeve.name} komt op {w:.1f}%, onder het plafond van {sleeve.high_pct:g}%"
+    total = sum(value_by_ticker.values())
+    now = sum(value_by_ticker.get(t, 0.0) for t in sleeve.holdings) / total * 100 if total else 0.0
+    after_total = total + amount_eur
+    after = (now * total / 100 + amount_eur) / after_total * 100 if after_total else 0.0
+    if now >= sleeve.high_pct:
+        return False, f"{sleeve.name} staat al op {now:.1f}%, aan of boven het plafond van {sleeve.high_pct:g}%"
+    return True, (f"{sleeve.name} staat op {now:.1f}%, onder het plafond van {sleeve.high_pct:g}% "
+                  f"(na deze aankoop {after:.1f}%; de volgende gaat dan elders heen)")

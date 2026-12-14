@@ -25,6 +25,16 @@ The page opens with the newest edition and shows, next to it, what changed
 since the reader's last visit. Those changes are computed from the other docs,
 not written here.
 
+14/12/2026, Paul: "ik zou de toplaag namelijk de alinea met wat moet je
+weten een beetje uitbreiden zodat de gebruiker niet verplicht is om de
+essentie in de hele hoop info te zoeken." So next to the intro, every edition
+carries `essentials`: three or four short lines under fixed labels, read in
+ten seconds, so the rest of the page is for those who want the why:
+- "markt": where the market stands, in one sentence;
+- "team": what the team proposes right now (the call or the gok, in words);
+- "jij": what Paul does, if anything ("Niets: ..." is a valid answer);
+- "let op" (optional): the next dated moment and what it could change.
+
 Also here: the call-staleness rule. Once the same pick has stood for more than
 STALE_CALL_DAYS calendar days,
 the morning call must either name a NEW sourced fact that makes it the best
@@ -42,6 +52,9 @@ MIN_ITEMS, MAX_ITEMS = 2, 5
 MAX_PULSE = 6
 MAX_HEADLINE = 160
 MAX_INTRO = 420  # "Wat je moet weten": two or three sentences
+ESSENTIAL_LABELS = ("markt", "team", "jij", "let op")
+REQUIRED_ESSENTIALS = ("markt", "team", "jij")
+MAX_ESSENTIAL = 220
 STALE_CALL_DAYS = 3
 
 
@@ -50,6 +63,12 @@ class BriefItem:
     kind: str  # one of ITEM_KINDS
     text: str  # one or two plain sentences
     source: str  # for "gebeurd": the outside source; otherwise the team doc it rests on
+
+
+@dataclass(frozen=True)
+class Essential:
+    label: str  # one of ESSENTIAL_LABELS
+    text: str  # one plain sentence, at most MAX_ESSENTIAL characters
 
 
 @dataclass(frozen=True)
@@ -73,6 +92,8 @@ class Briefing:
     # and whether Paul needs to do anything ("Je hoeft niets te doen" is a
     # valid answer). Only facts already sourced in the items or team docs.
     intro: str = ""
+    # Paul, 14/12: the top layer, so nobody has to dig for the essence.
+    essentials: list[Essential] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -104,6 +125,20 @@ def validate_briefing(b: Briefing) -> BriefingValidationResult:
         errors.append("geen intro: wat moet Paul weten, en moet hij iets doen?")
     elif len(intro) > MAX_INTRO:
         errors.append(f"intro is {len(intro)} tekens, hoogstens {MAX_INTRO}")
+    labels = [e.label for e in b.essentials]
+    for e in b.essentials:
+        if e.label not in ESSENTIAL_LABELS:
+            errors.append(f"essentie {e.label!r} is geen van {ESSENTIAL_LABELS}")
+        if not e.text.strip():
+            errors.append(f"essentie {e.label!r} is leeg")
+        elif len(e.text.strip()) > MAX_ESSENTIAL:
+            errors.append(f"essentie {e.label!r} is {len(e.text.strip())} tekens, hoogstens {MAX_ESSENTIAL}")
+    for label in REQUIRED_ESSENTIALS:
+        if label not in labels:
+            errors.append(f"essentie {label!r} ontbreekt: de toplaag zegt waar de markt staat, wat het team "
+                          "voorstelt en wat jij doet")
+    if len(set(labels)) != len(labels):
+        errors.append("een essentie-label komt twee keer voor")
     if not MIN_ITEMS <= len(b.items) <= MAX_ITEMS:
         errors.append(f"{len(b.items)} punten, verwacht {MIN_ITEMS} tot {MAX_ITEMS}")
     for i in b.items:

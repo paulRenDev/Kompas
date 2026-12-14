@@ -238,6 +238,69 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Spelregels herbekeken: de kern als standaard, een kansbudget, twee tabs (14/12/2026)
+
+Paul, na de diagnose van de vijftien keer "wacht": "laat het team nu samen
+komen en de regels herbekijken. bekijk het van alle kanten hou daarin lange
+termijndoel voor. als het verbod van nieuwe aandelen niet goed is moet het er
+uit. al zijn we ook niet met versnippering. maar ook waar liggen de kansen en
+hoe kunnen we een berekende gok wagen". Op het voorstel: "ik ga mee met
+jullie".
+
+Wat het team vond:
+- De zeven losse aandelen die het team voorstelde (nooit gekocht) deden van
+  de eerste call tot 11/12 gemiddeld 1,3 procentpunt slechter dan IWDA. Drie
+  van de zeven deden beter, met een spreiding van -17 tot +19 punten. Geen
+  bewezen talent, en ook geen bewijs van het omgekeerde.
+- Wat Paul echt geld kostte, waren themafondsen gekocht op een verhaal
+  (NUCL, CEBS, INRE), geen losse aandelen. Het verbod bewaakte de verkeerde
+  deur.
+- Alle 60 callscores stonden op "onbekend". De gratis Alpha Vantage-koppeling
+  levert de slotkoersen wel; 16 scores zijn op 14/12 met die koersen
+  ingevuld (start = de laatste slotkoers die bekend was op het moment van de
+  call).
+- `cap_check` toetste het plafond na een aankoop van 5%. Op een kleine
+  portefeuille zat Defensief en Waarde dan altijd boven 15%: een vangrail
+  werd een verbod.
+
+De nieuwe regels, in code:
+- A. De kern is de standaard (`call_guard.core_default_errors`). Verslaat
+  niets IWDA vandaag, dan koopt de call IWDA. Wachten mag alleen voor een
+  gedateerd moment binnen twee beursdagen, bij een bubbelalarm, of als IWDA
+  zelf een controle faalt.
+- B. Het plafond geldt vóór de aankoop (`allocation.cap_check`).
+- C. Het verbod op nieuwe aandelen is opgeheven door Paul. In de plaats komt
+  het kansbudget (`kompas/core/kansbudget.py`): hoogstens 10% in gokken,
+  hoogstens twee tegelijk, aandeel of fonds, liefst van de watchlist, met
+  vooraf een these, een horizon van 3 tot 12 maanden en een kill-trigger.
+  Een gok staat in `gokken/{ticker}-{datum}` (voorgesteld, gekocht,
+  gesloten, vervallen). De vier NUCL-controles gelden ook voor een gok.
+- D. Vijfde verkoopreden: `gok_exit`, alleen op de vooraf vastgelegde
+  kill-trigger of een afgelopen horizon.
+- E. Hoogstens 10 posities; een afgesloten gok maakt zijn plaats vrij.
+- F. Het budget volgt het bewijs (`kansbudget.budget_share`): na drie
+  maanden en minstens twee gescoorde gokken 5% als ze IWDA 2 punten of meer
+  achterlopen, 15% als ze 2 punten of meer voorlopen, anders 10%.
+
+Slechtste geval: beide gokken halveren, dat kost 5% van de portefeuille,
+ruim binnen de pijngrens van 20%.
+
+En de pagina. Paul: "de pagina wordt wel te ingewikkeld. ik zou voorstellen
+om naar twee tabs te gaan. een bredere over de geopolitiek, de signalen en
+het nieuws dat bepaalt wat jullie voorstellen. en dan een tweede die
+gestructureerder is. en ik zou de toplaag [...] een beetje uitbreiden zodat
+de gebruiker niet verplicht is om de essentie in de hele hoop info te
+zoeken."
+- Bovenaan, altijd zichtbaar: "Wat je moet weten", met de kop van de editie
+  en vier vaste regels: Markt, Het team, Jij, Let op (`briefing.essentials`,
+  verplicht in elke editie). Is de editie ouder dan 20 uur, dan stelt de
+  pagina ze samen uit de laatste call en de monitoren, en zegt dat.
+- Tab "Wereld & signalen": het nieuws van vandaag, syntheses, botsingen,
+  signalen, de risicoradar en Farah's facts & fortunes.
+- Tab "Jouw plan", genummerd: de call, het kansbudget, het Sectorkompas, de
+  scorekaart, de portefeuille. Een rood bolletje op een tab toont waar iets
+  nieuw is sinds je laatste bezoek; de gekozen tab wordt onthouden.
+
 ## Te veel remmen: vijftien keer "wacht" (14/12/2026)
 
 Paul, 14/12: "lang geleden dat het team nog eens iets aanbeval om te kopen

@@ -107,7 +107,7 @@
   @media (max-width: 560px) { header { padding: 20px; } .title-row { --h1-size: 24px; --brand: 26px; flex-direction: column-reverse; align-items: flex-start; gap: 18px; } }
   .meta-line { font-size: 12.5px; color: rgba(255, 255, 255, 0.68); margin-top: 8px; line-height: 1.5; }
 
-  section { margin-bottom: 32px; }
+  section { margin-bottom: 32px; scroll-margin-top: 84px; }
   .section-label { font-size: 11px; font-family: var(--label); font-weight: 700; color: var(--coral-text); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .section-label > span + span { color: var(--dim); font-weight: 400; letter-spacing: 0; text-transform: none; font-family: var(--body); font-size: 12.5px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; min-width: 0; box-shadow: var(--shadow); }
@@ -155,7 +155,7 @@
   .pulse-value { font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
   .pulse-change { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; font-family: var(--body); font-weight: 400; }
   .pulse-src { font-size: 11px; color: var(--dim); margin-top: -6px; }
-  .news { border-top: 1px solid var(--border2); padding-top: 12px; display: grid; gap: 6px; }
+  .news { border-top: 1px solid var(--border2); padding-top: 10px; margin-top: 0; }
   .news-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
   .news ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13.5px; color: var(--text); line-height: 1.5; }
   .news li { display: flex; gap: 8px; align-items: baseline; }
@@ -164,9 +164,48 @@
   .call-age { font-size: 12px; color: var(--muted); }
   .call-age.stale { color: var(--brass); font-weight: 700; }
   @media (max-width: 480px) { .brief-items li { grid-template-columns: 1fr; gap: 0; } .bi-kind { padding-top: 0; } }
-  .brief-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px 22px; align-items: center; }
+  /* The top layer (Paul, 14/12): the essence in four labelled lines, so
+     nobody has to dig for it. Written by the team in every edition
+     (briefing.essentials), or put together from the newest call and
+     monitors when the edition is older than 20 hours. */
+  .ess { display: grid; grid-template-columns: 6.2rem minmax(0,1fr); gap: 0; margin: 0; border-left: 4px solid var(--coral); background: var(--sunken); border-radius: 0 10px 10px 0; }
+  .ess dt, .ess dd { padding: 9px 12px; border-top: 1px solid var(--border2); margin: 0; }
+  .ess dt:first-of-type, .ess dd:first-of-type { border-top: none; }
+  .ess dt { font-family: var(--label); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-top: 12px; padding-right: 0; }
+  .ess dd { font-size: 15px; line-height: 1.5; color: var(--ink); }
+  .ess dt.k-jij { color: var(--coral-text); }
+  .ess dd.k-jij { font-weight: 700; }
+  .ess-intro { font-size: 14px; }
+  @media (max-width: 480px) { .ess { grid-template-columns: 1fr; } .ess dd { border-top: none; padding-top: 0; } .ess dt { padding-bottom: 2px; } }
+
+  /* Two tabs (Paul, 14/12): the world that drives the proposals, and the
+     structured plan. The choice is remembered per browser. */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; margin: -4px 0 18px; }
+  .tabs button { font: inherit; text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 15px; display: grid; gap: 1px; box-shadow: var(--shadow); transition: border-color 120ms cubic-bezier(0.2, 0, 0, 1); }
+  .tabs button:hover { border-color: var(--coral); }
+  .tabs button[aria-selected="true"] { background: var(--header-bg); border-color: var(--header-bg); color: #FFFFFF; box-shadow: inset 0 -4px 0 var(--coral); }
+  .tab-sub { font-family: var(--body); font-weight: 400; font-size: 12px; color: var(--muted); }
+  .tabs button[aria-selected="true"] .tab-sub { color: rgba(255, 255, 255, 0.72); }
+  .tab-new { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); margin-left: 6px; vertical-align: 2px; }
+
+  /* Kansbudget (kompas/core/kansbudget.py) */
+  .kans-meter { display: grid; gap: 6px; }
+  .kans-bar { height: 10px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--border2); overflow: hidden; display: flex; }
+  .kans-bar i { display: block; height: 100%; background: var(--coral); }
+  .kans-bar i.prop { background: repeating-linear-gradient(45deg, var(--st-watch), var(--st-watch) 4px, transparent 4px, transparent 8px); }
+  .kans-line { font-size: 14px; color: var(--ink); line-height: 1.5; }
+  .gok { padding: 12px 0; border-top: 1px solid var(--border2); display: grid; gap: 4px; }
+  .gok:first-child { border-top: none; padding-top: 0; }
+  .gok-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+  .gok-name { font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--ink); }
+  .p-voorgesteld { background: var(--brass-bg); color: var(--brass); }
+  .p-gekocht { background: var(--teal-bg); color: var(--teal); }
+  .p-gesloten, .p-vervallen { background: var(--sunken); color: var(--muted); }
+  .rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+  .action.gok { background: var(--brass-bg); color: var(--brass); }
+
   /* Sectorkompas */
-  .sk { border-top: 1px solid var(--border2); padding-top: 12px; display: grid; gap: 8px; }
+  .sk { display: grid; gap: 8px; }
   .sk-line { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); margin: 0; }
   .sk-svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; }
   .sk-seg { fill: var(--st-none); } .sk-seg.s-positief { fill: var(--st-ok); } .sk-seg.s-voorzichtig { fill: var(--st-watch); }
@@ -191,7 +230,6 @@
   .sk-box { background: var(--sunken); border-radius: 10px; padding: 10px 12px; }
   .sk-box .prose { font-size: 13px; }
   @media (max-width: 560px) { .sk-boxes { grid-template-columns: 1fr; } }
-  @media (max-width: 640px) { .brief-grid { grid-template-columns: 1fr; } }
   .rose { width: 100%; max-width: 290px; height: auto; display: block; margin: 0 auto; }
   .rose .ring { fill: none; stroke: var(--border); stroke-width: 1; }
   .rose .spoke { stroke: var(--border); stroke-width: 1; }
@@ -369,115 +407,166 @@
     <div class="meta-line" id="last-cycle-line">team keek laatst: wordt geladen…</div>
   </header>
 
-  <section id="brief-section" aria-label="In één oogopslag">
+  <!-- Paul, 14/12: "de pagina wordt wel te ingewikkeld. ik zou voorstellen
+       om naar twee tabs te gaan. een bredere over de geopolitiek, de signalen
+       en het nieuws dat bepaalt wat jullie voorstellen. en dan een tweede die
+       gestructureerder is." And the top layer grows, "zodat de gebruiker niet
+       verplicht is om de essentie in de hele hoop info te zoeken". So: one
+       card that answers everything in ten seconds, then two tabs. -->
+  <section id="brief-section" aria-label="Wat je moet weten">
     <div class="brief">
-      <div class="brief-grid">
-        <div style="display:grid;gap:14px;min-width:0">
-          <div>
-            <div class="edition-line"><span class="brief-kicker" id="brief-kicker">In één oogopslag</span><span class="fine" id="edition-next"></span></div>
-            <p class="brief-head" id="brief-head">Wordt geladen…</p>
+      <div>
+        <div class="edition-line"><span class="brief-kicker" id="brief-kicker">Wat je moet weten</span><span class="fine" id="edition-next"></span></div>
+        <p class="brief-head" id="brief-head">Wordt geladen…</p>
+      </div>
+      <dl class="ess" id="ess" hidden></dl>
+      <p class="fine" id="ess-note" hidden style="margin:-6px 0 0"></p>
+      <p class="prose ess-intro" id="brief-intro" hidden></p>
+      <div class="chips" id="brief-chips"></div>
+      <details class="news" id="news" hidden>
+        <summary id="news-title">Nieuw sinds je laatste bezoek</summary>
+        <div class="more" style="gap:6px"><span class="fine" id="news-since"></span><ul id="news-list"></ul></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Kompas">
+    <button type="button" role="tab" id="tab-wereld" aria-controls="panel-wereld" data-tab="wereld"><span class="tab-title">Wereld &amp; signalen</span><span class="tab-sub">wat het team ziet</span></button>
+    <button type="button" role="tab" id="tab-plan" aria-controls="panel-plan" data-tab="plan"><span class="tab-title">Jouw plan</span><span class="tab-sub">wat het team voorstelt</span></button>
+  </div>
+
+  <div class="panel" id="panel-wereld" role="tabpanel" aria-labelledby="tab-wereld">
+    <section id="today-section">
+      <div class="section-label"><span>Vandaag in het nieuws</span><span>gebeurd, wat het betekent, waar je op let</span></div>
+      <div class="card" style="display:grid;gap:12px">
+        <ul class="brief-items" id="brief-items" hidden></ul>
+        <div class="pulse" id="pulse" hidden></div>
+        <div class="pulse-src" id="pulse-src" hidden></div>
+        <div class="empty" id="today-empty">De volgende editie brengt het nieuws van vandaag.</div>
+      </div>
+    </section>
+
+    <section id="synthesis-section" hidden>
+      <div class="section-label"><span>Synthese — samengebracht, dan aangevallen</span><span>Vera verzamelt, Farah valt aan</span></div>
+      <div id="synthesis-list"></div>
+    </section>
+
+    <section id="conflict-section" hidden>
+      <div class="section-label"><span>Waar de signalen botsen</span><span>niet uitgemiddeld</span></div>
+      <div id="conflict-list"></div>
+    </section>
+
+    <section id="signals">
+      <div class="section-label"><span>Signalen — waar specialisten elkaar kruisen</span><span>verbanden die je zelf niet meteen ziet</span></div>
+      <div id="spotlight-list"></div>
+      <details id="roles-details" hidden>
+        <summary id="roles-summary">Overige signalen</summary>
+        <div class="more"><div id="role-grid"></div></div>
+      </details>
+    </section>
+
+    <section id="risico" hidden>
+      <div class="section-label"><span>Risicoradar</span><span id="radar-stamp"></span></div>
+      <div class="card">
+        <div id="wx-block" hidden>
+          <div class="block-label">Risicoweer — elke avondmeting van de laatste drie weken, de laatste omlijnd</div>
+          <div class="wx" id="wx"></div>
+          <div class="wx-legend"><span><span class="dot s-groen"></span>groen / laag</span><span><span class="dot s-oranje"></span>oranje / stijgend</span><span><span class="dot s-rood"></span>rood / acuut</span><span><span class="dot"></span>niet gemeten</span></div>
+        </div>
+        <div id="radar-rows"></div>
+      </div>
+    </section>
+
+    <section id="draaiboeken" hidden>
+      <div class="section-label"><span>Farah’s facts &amp; fortunes — wat als…</span><span id="playbook-stamp"></span></div>
+      <div class="card">
+        <div class="review" id="review" hidden></div>
+        <div id="playbook-rows"></div>
+        <details id="radar-playbooks" hidden>
+          <summary id="radar-playbooks-summary">Op de radar</summary>
+          <div class="more" id="radar-playbook-rows"></div>
+        </details>
+        <p class="fine" style="margin:12px 0 0;">Alleen als de gebeurtenis echt plaatsvindt (actief) mag het team een verschuiving voorstellen: hoogstens 20% van je portefeuille, altijd met een weg terug. Een draaiboek beschrijft wat de beurs doet, geen oordeel over de uitkomst zelf.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <section id="sell-section" hidden>
+      <div class="section-label"><span>Het team stelt een verkoop voor</span><span id="sell-stamp"></span></div>
+      <div class="card sell" id="sell-card"></div>
+    </section>
+
+    <section id="capital-call-section" hidden>
+      <div class="section-label"><span>1 · Als je nu geld vrij hebt</span><span>jij beslist zelf</span></div>
+      <div id="capital-call-card"></div>
+    </section>
+
+    <section id="kans-section">
+      <div class="section-label"><span>2 · Kansbudget — de berekende gok</span><span id="kans-stamp"></span></div>
+      <div class="card" style="display:grid;gap:12px">
+        <div class="kans-meter" id="kans-meter"></div>
+        <div id="kans-open"></div>
+        <details id="kans-closed" hidden><summary id="kans-closed-summary">Afgesloten gokken</summary><div class="more" id="kans-closed-rows" style="gap:0"></div></details>
+        <details><summary>De spelregels sinds 14/12</summary><div class="more">
+          <ol class="rules">
+            <li><strong>De kern is de standaard.</strong> Verslaat niets IWDA vandaag, dan is de call IWDA. Wachten mag alleen voor een gedateerd moment binnen twee beursdagen, bij een bubbelalarm, of als een actief draaiboek IWDA afraadt.</li>
+            <li><strong>Plafonds gelden vóór de aankoop.</strong> Zit een categorie onder haar plafond, dan mag ze bijkopen; de volgende aankoop gaat dan vanzelf elders heen.</li>
+            <li><strong>Kansbudget.</strong> Hoogstens <span id="kans-rule-share">10%</span> van je portefeuille in gokken, hoogstens twee tegelijk. Aandeel of fonds, liefst van je watchlist. Elke gok heeft vooraf een these, een horizon van 3 tot 12 maanden en een kill-trigger.</li>
+            <li><strong>Gok-exit.</strong> Gaat de kill-trigger af, of loopt de horizon af zonder dat de these uitkwam, dan stelt het team een verkoop voor. Alleen wat vooraf op papier stond.</li>
+            <li><strong>Geen versnippering.</strong> Nooit meer dan 10 posities. Een afgesloten gok maakt zijn plaats vrij.</li>
+            <li><strong>Het budget volgt het bewijs.</strong> Na drie maanden: blijven de gokken achter op IWDA, dan krimpt het budget naar 5%; doen ze beter, dan mag het naar 15%.</li>
+          </ol>
+          <p class="fine" style="margin:0">Slechtste geval: beide gokken halveren. Dat kost 5% van je portefeuille, ruim binnen je pijngrens van 20%. De vier NUCL-controles gelden ook voor elke gok.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="sector-section">
+      <div class="section-label"><span>3 · Sectorkompas — van defensief naar cyclisch</span><span id="sk-stamp"></span></div>
+      <div class="card">
+        <div class="sk" id="sk" hidden>
+          <p class="sk-line" id="sk-line"></p>
+          <div id="sk-dial"></div>
+          <div class="sk-legend"><span><span class="dot n-positief"></span>positief</span><span><span class="dot n-neutraal"></span>neutraal</span><span><span class="dot n-voorzichtig"></span>voorzichtig</span><span><span class="sk-key-pos"></span>je hebt hier een positie <span class="fine">(gericht; IWDA zit overal)</span></span><span><span class="sk-key-needle"></span>teamnaald, berekend uit de kleuren</span><span><span class="sk-key-wind"></span>marktwind</span></div>
+          <div class="sk-gold" id="sk-gold"></div>
+          <div class="sk-boxes">
+            <div class="sk-box"><div class="block-label">Waarom de naald zo staat</div><p class="prose" id="sk-why"></p></div>
+            <div class="sk-box"><div class="block-label">Wat bewoog sinds de vorige meting</div><p class="prose" id="sk-moved"></p></div>
           </div>
-          <div class="intro" id="brief-intro" hidden><div class="block-label">Wat je moet weten</div><p class="prose" id="brief-intro-text"></p></div>
-          <div class="chips" id="brief-chips"></div>
+          <details><summary>Elke sector: oordeel, reden en bron</summary><div class="more" id="sk-rows" style="gap:0"></div></details>
         </div>
+        <p class="fine" id="sk-wait" style="margin:0">Het Sectorkompas verschijnt zodra het team zijn eerste elf sectoroordelen heeft geschreven.</p>
       </div>
-      <div class="sk" id="sk" hidden>
-        <div class="news-head"><span class="block-label" style="margin:0">Sectorkompas — van defensief naar cyclisch</span><span class="fine" id="sk-stamp"></span></div>
-        <p class="sk-line" id="sk-line"></p>
-        <div id="sk-dial"></div>
-        <div class="sk-legend"><span><span class="dot n-positief"></span>positief</span><span><span class="dot n-neutraal"></span>neutraal</span><span><span class="dot n-voorzichtig"></span>voorzichtig</span><span><span class="sk-key-pos"></span>je hebt hier een positie <span class="fine">(gericht; IWDA zit overal)</span></span><span><span class="sk-key-needle"></span>teamnaald, berekend uit de kleuren</span><span><span class="sk-key-wind"></span>marktwind</span></div>
-        <div class="sk-gold" id="sk-gold"></div>
-        <div class="sk-boxes">
-          <div class="sk-box"><div class="block-label">Waarom de naald zo staat</div><p class="prose" id="sk-why"></p></div>
-          <div class="sk-box"><div class="block-label">Wat bewoog sinds de vorige meting</div><p class="prose" id="sk-moved"></p></div>
+    </section>
+
+    <section id="scorecard-section">
+      <div class="section-label"><span>4 · Scorekaart — houdt het team zich aan zijn woord?</span><span>tegen gewoon IWDA kopen</span></div>
+      <div class="card">
+        <div id="scorecard" hidden>
+          <p class="score-line" id="score-line"></p>
+          <details><summary>Alle scores, met de gebruikte koersen en bronnen</summary><div class="more" id="score-rows" style="gap:0"></div></details>
         </div>
-        <details><summary>Elke sector: oordeel, reden en bron</summary><div class="more" id="sk-rows" style="gap:0"></div></details>
+        <p class="empty" id="score-empty">Nog geen scores.</p>
       </div>
-      <p class="fine" id="sk-wait" style="margin:0">Het Sectorkompas verschijnt zodra het team zijn eerste elf sectoroordelen heeft geschreven.</p>
-      <ul class="brief-items" id="brief-items" hidden></ul>
-      <div class="pulse" id="pulse" hidden></div>
-      <div class="pulse-src" id="pulse-src" hidden></div>
-      <div class="news" id="news" hidden>
-        <div class="news-head"><span class="block-label" style="margin:0" id="news-title">Nieuw sinds je laatste bezoek</span><span class="fine" id="news-since"></span></div>
-        <ul id="news-list"></ul>
+    </section>
+
+    <section id="portefeuille" hidden>
+      <div class="section-label"><span>5 · Het team over je portefeuille</span><span id="portfolio-stamp"></span></div>
+      <div class="card">
+        <p class="prose" id="portfolio-roundup" hidden></p>
+        <p class="fine" id="portfolio-freshness" style="margin:8px 0 0;"></p>
+        <details id="allocation-block" hidden>
+          <summary>Teamverdeling — vangrail, geen takenlijst</summary>
+          <div class="more">
+            <p class="prose" id="allocation-narrative"></p>
+            <div id="allocation-sleeves"></div>
+            <p class="fine" id="allocation-trigger" style="margin:0;"></p>
+          </div>
+        </details>
       </div>
-    </div>
-  </section>
-
-  <section id="sell-section" hidden>
-    <div class="section-label"><span>Het team stelt een verschuiving voor</span><span id="sell-stamp"></span></div>
-    <div class="card sell" id="sell-card"></div>
-  </section>
-
-  <section id="capital-call-section" hidden>
-    <div class="section-label"><span>Als het team nu geld vrij had</span><span>jij beslist zelf</span></div>
-    <div id="capital-call-card"></div>
-  </section>
-
-  <section id="synthesis-section" hidden>
-    <div class="section-label"><span>Synthese — samengebracht, dan aangevallen</span><span>Vera verzamelt, Farah valt aan</span></div>
-    <div id="synthesis-list"></div>
-  </section>
-
-  <section id="conflict-section" hidden>
-    <div class="section-label"><span>Waar de signalen botsen</span><span>niet uitgemiddeld</span></div>
-    <div id="conflict-list"></div>
-  </section>
-
-  <section id="signals">
-    <div class="section-label"><span>Signalen — waar specialisten elkaar kruisen</span><span>verbanden die je zelf niet meteen ziet</span></div>
-    <div id="spotlight-list"></div>
-    <details id="roles-details" hidden>
-      <summary id="roles-summary">Overige signalen</summary>
-      <div class="more"><div id="role-grid"></div></div>
-    </details>
-  </section>
-
-  <section id="risico" hidden>
-    <div class="section-label"><span>Risicoradar</span><span id="radar-stamp"></span></div>
-    <div class="card">
-      <div id="wx-block" hidden>
-        <div class="block-label">Risicoweer — elke avondmeting van de laatste drie weken, de laatste omlijnd</div>
-        <div class="wx" id="wx"></div>
-        <div class="wx-legend"><span><span class="dot s-groen"></span>groen / laag</span><span><span class="dot s-oranje"></span>oranje / stijgend</span><span><span class="dot s-rood"></span>rood / acuut</span><span><span class="dot"></span>niet gemeten</span></div>
-      </div>
-      <div id="radar-rows"></div>
-    </div>
-  </section>
-
-  <section id="draaiboeken" hidden>
-    <div class="section-label"><span>Farah’s facts &amp; fortunes — wat als…</span><span id="playbook-stamp"></span></div>
-    <div class="card">
-      <div class="review" id="review" hidden></div>
-      <div id="playbook-rows"></div>
-      <details id="radar-playbooks" hidden>
-        <summary id="radar-playbooks-summary">Op de radar</summary>
-        <div class="more" id="radar-playbook-rows"></div>
-      </details>
-      <div id="scorecard" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border2)">
-        <div class="block-label">Scorekaart — houdt het team zich aan zijn woord?</div>
-        <p class="score-line" id="score-line"></p>
-        <details><summary>Alle scores, met de gebruikte koersen en bronnen</summary><div class="more" id="score-rows" style="gap:0"></div></details>
-      </div>
-      <p class="fine" style="margin:12px 0 0;">Alleen als de gebeurtenis echt plaatsvindt (actief) mag het team een verschuiving voorstellen: hoogstens 20% van je portefeuille, altijd met een weg terug. Een draaiboek beschrijft wat de beurs doet, geen oordeel over de uitkomst zelf.</p>
-    </div>
-  </section>
-
-  <section id="portefeuille" hidden>
-    <div class="section-label"><span>Het team over je portefeuille</span><span id="portfolio-stamp"></span></div>
-    <div class="card">
-      <p class="prose" id="portfolio-roundup" hidden></p>
-      <p class="fine" id="portfolio-freshness" style="margin:8px 0 0;"></p>
-      <details id="allocation-block" hidden>
-        <summary>Teamverdeling — vangrail, geen takenlijst</summary>
-        <div class="more">
-          <p class="prose" id="allocation-narrative"></p>
-          <div id="allocation-sleeves"></div>
-          <p class="fine" id="allocation-trigger" style="margin:0;"></p>
-        </div>
-      </details>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <footer>
     <div id="last-signal-line">laatste signaal: wordt geladen…</div>
@@ -569,7 +658,7 @@
   }
 
   // ---- the brief: one glance, built from the newest doc of each kind ----
-  var state = { call: null, bubble: null, scenarios: null, playbooks: [], wallet: null, sell: null, briefing: null, calls: [], events: [], sectorAll: [], review: null, loaded: false };
+  var state = { call: null, bubble: null, scenarios: null, playbooks: [], wallet: null, sell: null, briefing: null, calls: [], events: [], sectorAll: [], review: null, gokken: [], loaded: false };
 
   function eur(x) {
     var n = Number(x);
@@ -600,6 +689,8 @@
     if (w && typeof w.day_change_eur === 'number') {
       chips.push('<a class="chip" href="#portefeuille"><span class="dot s-' + (w.day_change_eur >= 0 ? 'up' : 'down') + '"></span><span class="k">Portefeuille</span>' + eur(w.day_change_eur) + ' op de dag</a>');
     }
+    var sk = (state.sectorAll || [])[0];
+    if (sk && sk.tilt_words) chips.push('<a class="chip" href="#sector-section"><span class="dot"></span><span class="k">Sectorkompas</span>' + sk.tilt_words + '</a>');
     $('brief-chips').innerHTML = chips.join('');
 
     var head;
@@ -616,8 +707,107 @@
       head = 'Nog geen oordeel van het team.';
     }
     $('brief-head').textContent = head;
+    renderEssentials();
     renderNews();
   }
+
+  // ---- the top layer: "Wat je moet weten" (Paul, 14/12) -----------------
+  // The team writes four labelled lines in every edition (briefing.essentials).
+  // When the newest edition is older than 20 hours, the page puts them
+  // together from the newest call and monitors, and says so.
+  var ESS_LABEL = { markt: 'Markt', team: 'Het team', jij: 'Jij', 'let op': 'Let op' };
+  function clip(t, n) {
+    t = (t || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= n) return t;
+    var cut = t.slice(0, n), sp = cut.lastIndexOf(' ');
+    return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '') + '…';
+  }
+  function derivedEssentials() {
+    var out = [], b = state.briefing, fresh = briefingIsFresh(b);
+    var markt = [];
+    if (state.bubble && state.bubble.level) markt.push('AI-bubbel op ' + state.bubble.level);
+    var sc = state.scenarios;
+    if (sc && sc.scenarios) {
+      var acute = sc.scenarios.filter(function (x) { return x.status === 'acuut'; });
+      var rising = sc.scenarios.filter(function (x) { return x.status === 'stijgend'; });
+      markt.push(acute.length ? acute.map(function (x) { return x.name; }).join(', ') + ' acuut'
+        : (rising.length ? rising.length + (rising.length === 1 ? ' risicoscenario stijgend' : ' risicoscenario\'s stijgend') : 'geen risicoscenario stijgend'));
+    }
+    var sk = (state.sectorAll || [])[0];
+    if (sk && sk.tilt_words) markt.push('het team ' + sk.tilt_words);
+    if (markt.length) out.push({ label: 'markt', text: markt.join(', ') + '.' });
+    var c = state.call;
+    if (c) {
+      var cv = c.capital_view;
+      out.push({ label: 'team', text: cv.action === 'wacht'
+        ? clip('Wacht. ' + firstSentence(cv.reasoning), 200)
+        : clip((c.gok ? 'Gok: ' : (cv.action === 'nieuwe_positie' ? 'Nieuw: ' : 'Bijkopen: ')) + (c.subject || '') + '. ' + firstSentence(cv.reasoning), 200) });
+    }
+    var jij = state.sell ? 'Lees eerst het verkoopvoorstel onder Jouw plan. Jij beslist en voert zelf uit.'
+      : (c && c.capital_view.action !== 'wacht' ? 'Heb je geld vrij: ' + (c.subject || '') + '. Niets is verplicht.' : 'Niets te doen.');
+    out.push({ label: 'jij', text: jij });
+    var watch = fresh ? (b.items || []).filter(function (i) { return i.kind === 'vandaag'; })[0] : null;
+    if (watch) out.push({ label: 'let op', text: clip(watch.text, 200) });
+    return out;
+  }
+  function renderEssentials() {
+    var b = state.briefing, own = briefingIsFresh(b) && (b.essentials || []).length;
+    var list = own ? b.essentials : derivedEssentials();
+    var order = ['markt', 'team', 'jij', 'let op'];
+    list = list.slice().sort(function (x, y) { return order.indexOf(x.label) - order.indexOf(y.label); });
+    var dl = $('ess');
+    dl.innerHTML = '';
+    list.forEach(function (e) {
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = ESS_LABEL[e.label] || e.label;
+      dd.textContent = e.text;
+      dt.className = dd.className = 'k-' + e.label.replace(' ', '-');
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    dl.hidden = !list.length;
+    $('ess-note').hidden = !!own || !list.length;
+    $('ess-note').textContent = 'Samengesteld uit de laatste call en de monitoren; de volgende editie schrijft dit zelf.';
+  }
+
+  // ---- two tabs (Paul, 14/12) --------------------------------------------
+  var TABS = ['wereld', 'plan'];
+  function panelOf(el) { var p = el && el.closest ? el.closest('.panel') : null; return p ? p.id.replace('panel-', '') : null; }
+  function showTab(name, remember) {
+    if (TABS.indexOf(name) === -1) name = 'wereld';
+    TABS.forEach(function (t) {
+      $('panel-' + t).hidden = t !== name;
+      $('tab-' + t).setAttribute('aria-selected', t === name ? 'true' : 'false');
+      $('tab-' + t).tabIndex = t === name ? 0 : -1;
+    });
+    if (remember) { try { localStorage.setItem('kompas.tab', name); } catch (e) { /* private window */ } }
+  }
+  (function () {
+    var start = null;
+    if (location.hash) start = panelOf(document.getElementById(location.hash.slice(1))) || (TABS.indexOf(location.hash.slice(1)) !== -1 ? location.hash.slice(1) : null);
+    if (!start) { try { start = localStorage.getItem('kompas.tab'); } catch (e) { /* private window */ } }
+    showTab(start || 'wereld', false);
+  })();
+  document.addEventListener('click', function (ev) {
+    var tab = ev.target.closest && ev.target.closest('[role="tab"]');
+    if (tab) { showTab(tab.getAttribute('data-tab'), true); return; }
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a) return;
+    var target = document.getElementById(a.getAttribute('href').slice(1));
+    var t = panelOf(target);
+    if (!target || !t) return;
+    ev.preventDefault();
+    showTab(t, true);
+    var d = target.closest('details');
+    if (d) d.open = true;
+    setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0);
+  });
+  document.addEventListener('keydown', function (ev) {
+    var tab = ev.target.closest && ev.target.closest('[role="tab"]');
+    if (!tab || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
+    var next = TABS[(TABS.indexOf(tab.getAttribute('data-tab')) + 1) % TABS.length];
+    showTab(next, true);
+    $('tab-' + next).focus();
+  });
 
   // ---- the day's edition and what is new (Paul, 4/11: "dit moet leven") --
   // The anchor for "nieuw": the previous visit, kept per browser. A reload
@@ -671,9 +861,10 @@
     }
     var intro = fresh && b.intro ? b.intro : '';
     $('brief-intro').hidden = !intro;
-    $('brief-intro-text').textContent = intro;
+    $('brief-intro').textContent = intro;
     var items = fresh ? (b.items || []) : [];
     $('brief-items').hidden = !items.length;
+    $('today-empty').hidden = !!items.length;
     $('brief-items').innerHTML = items.map(function (i) {
       return '<li class="bi-' + i.kind + '"><span class="bi-kind">' + (KIND_LABEL[i.kind] || i.kind) + '</span>' +
         '<span>' + i.text + ' <span class="bi-src">(' + i.source + ')</span></span></li>';
@@ -705,7 +896,10 @@
     if (!state.loaded) return;
     var out = [];
     function add(level, html) { out.push('<li><span class="dot s-' + level + '"></span><span>' + html + '</span></li>'); }
-    if (state.sell && isNew(state.sell.observed_at)) add('actief', '<a href="#sell-section">Nieuw voorstel om te verschuiven</a>');
+    if (state.sell && isNew(state.sell.observed_at)) add('actief', '<a href="#sell-section">Nieuw verkoopvoorstel</a>');
+    (state.gokken || []).forEach(function (g) {
+      if (isNew(g.opened_at) && g.status === 'voorgesteld') add('naderend', '<a href="#kans-section">Nieuwe gok voorgesteld: ' + g.name + '</a>');
+    });
     var calls = state.calls || [];
     if (calls.length && isNew(calls[0].observed_at)) {
       var prevCall = calls.filter(function (c) { return !isNew(c.observed_at); })[0];
@@ -733,7 +927,7 @@
       cp.sectors.forEach(function (t) { was[t.key] = t.stance; });
       cc.sectors.forEach(function (t) {
         if (was[t.key] && was[t.key] !== t.stance) add(t.stance === 'positief' ? 'up' : (t.stance === 'voorzichtig' ? 'naderend' : 'waakzaam'),
-          '<a href="#brief-section">Sectorkompas: ' + t.name + ' naar ' + t.stance + ' (was ' + was[t.key] + ')</a>');
+          '<a href="#sector-section">Sectorkompas: ' + t.name + ' naar ' + t.stance + ' (was ' + was[t.key] + ')</a>');
       });
       if (cp.tilt_words !== cc.tilt_words) add('waakzaam', 'Sectorkompas: het team ' + cc.tilt_words + ' (was: ' + cp.tilt_words + ')');
     }
@@ -743,7 +937,13 @@
     if (subjects.length) add('up', '<a href="#signals">' + fresh.length + (fresh.length === 1 ? ' nieuw signaal' : ' nieuwe signalen') + '</a>: ' +
       subjects.slice(0, 5).join(', ') + (subjects.length > 5 ? ' en ' + (subjects.length - 5) + ' meer' : ''));
     $('news').hidden = false;
-    $('news-title').textContent = VISIT.known ? 'Nieuw sinds je laatste bezoek' : 'Nieuw in de afgelopen 24 uur';
+    $('news-title').textContent = (VISIT.known ? 'Nieuw sinds je laatste bezoek' : 'Nieuw in de afgelopen 24 uur') + ' (' + out.length + ')';
+    TABS.forEach(function (t) {
+      var has = out.some(function (h) { var m = h.match(/href="#([^"]+)"/); return m && panelOf(document.getElementById(m[1])) === t; });
+      var btn = $('tab-' + t).querySelector('.tab-title'), dot = btn.querySelector('.tab-new');
+      if (has && !dot) { dot = document.createElement('span'); dot.className = 'tab-new'; dot.title = 'nieuw sinds je laatste bezoek'; btn.appendChild(dot); }
+      if (!has && dot) dot.remove();
+    });
     $('news-since').textContent = VISIT.known ? 'sinds ' + formatDateTime(new Date(VISIT.anchor).toISOString()) : '';
     var next = nextEdition();
     $('news-list').innerHTML = out.length ? out.join('')
@@ -871,7 +1071,8 @@
     var considered = c.considered && c.considered.length ? c.considered : [];
     $('capital-call-card').innerHTML = '<div class="card call">' +
       '<div class="call-head"><span class="call-subject">' + (c.subject || '') + '</span>' +
-      '<span class="action ' + cv.action + '">' + (CAPITAL_VIEW_LABELS[cv.action] || cv.action) + '</span></div>' +
+      '<span class="action ' + cv.action + '">' + (CAPITAL_VIEW_LABELS[cv.action] || cv.action) + '</span>' +
+      (c.gok ? '<a class="action gok" href="#kans-section">gok uit het kansbudget</a>' : '') + '</div>' +
       '<p class="lede">' + lede + '</p>' +
       '<dl class="kv"><dt>Vervalt als</dt><dd>' + (cv.trigger || '—') + '</dd>' +
       '<dt>Sinds</dt><dd>' + formatDateTime(streak.since) + ' · ' + age + '</dd>' +
@@ -1070,6 +1271,7 @@
   function renderScorecard(all) {
     var box = $('scorecard');
     box.hidden = !all.length;
+    $('score-empty').hidden = !!all.length;
     if (!all.length) return;
     function count(list, order) {
       var c = {};
@@ -1196,6 +1398,47 @@
     $('last-cycle-line').textContent = 'team keek laatst: ' + formatDateTime(c.at) + ' — ' + what + (c.note ? ' (' + c.note + ')' : '');
   }
 
+  // ---- kansbudget: kompas/core/kansbudget.py -------------------------------
+  // Percentages only: the wallet itself is never listed here.
+  var GOK_OPEN = ['voorgesteld', 'gekocht'];
+  function shortDate(ymd) { var d = new Date(ymd + 'T12:00:00Z'); return isNaN(d) ? ymd : d.getDate() + ' ' + MONTHS_NL[d.getMonth()] + ' ' + d.getFullYear(); }
+  function renderKans() {
+    var all = state.gokken || [];
+    var share = all.reduce(function (m, g) { return g.budget_share || m; }, 0.10);
+    var open = all.filter(function (g) { return GOK_OPEN.indexOf(g.status) !== -1; });
+    var closed = all.filter(function (g) { return GOK_OPEN.indexOf(g.status) === -1; });
+    var byTicker = {};
+    portfolio.positions.forEach(function (p) { byTicker[p.ticker] = (byTicker[p.ticker] || 0) + (p.value_eur || 0); });
+    var total = Object.keys(byTicker).reduce(function (m, t) { return m + byTicker[t]; }, 0);
+    var held = open.filter(function (g) { return g.status === 'gekocht'; }).reduce(function (m, g) { return m + (byTicker[g.ticker] || 0); }, 0);
+    var used = total ? held / total : 0;
+    var proposed = open.filter(function (g) { return g.status === 'voorgesteld'; }).length;
+    var pct = function (x) { return (x * 100).toLocaleString('nl-BE', { maximumFractionDigits: 1 }) + '%'; };
+    var fill = Math.min(100, used / share * 100), prop = Math.min(100 - fill, proposed * 0.05 / share * 100);
+    $('kans-rule-share').textContent = pct(share);
+    $('kans-stamp').textContent = 'budget ' + pct(share) + ' · hoogstens 2 gokken';
+    $('kans-meter').innerHTML =
+      '<div class="kans-line">In gokken: <strong>' + pct(used) + '</strong> van je portefeuille, budget ' + pct(share) +
+      ' · <strong>' + open.length + ' van 2</strong> plaatsen bezet · slechtste geval −' + pct(share / 2) + '</div>' +
+      '<div class="kans-bar" role="img" aria-label="' + pct(used) + ' van ' + pct(share) + ' in gebruik"><i style="width:' + fill.toFixed(1) + '%"></i><i class="prop" style="width:' + prop.toFixed(1) + '%"></i></div>' +
+      (proposed ? '<div class="fine">Gestreept: voorgestelde gok, nog niet gekocht (ongeveer 5% elk). Een voorstel dat je binnen een week niet volgt, vervalt.</div>' : '');
+    function row(g) {
+      var left = Math.round((Date.parse(g.horizon_until + 'T12:00:00Z') - Date.now()) / 86400000);
+      return '<div class="gok"><div class="gok-head"><span class="gok-name">' + g.name + '</span><span class="pill p-' + g.status + '">' + g.status + '</span>' +
+        '<span class="fine">' + (g.is_fund ? 'fonds' : 'aandeel') + (g.on_watchlist ? ' · van je watchlist' : '') + ' · sinds ' + formatDateTime(g.opened_at) + '</span></div>' +
+        '<p class="prose">' + g.thesis + '</p>' +
+        '<dl class="kv" style="margin-top:4px"><dt>Eruit als</dt><dd>' + g.kill_trigger + '</dd>' +
+        '<dt>Horizon</dt><dd>tot ' + shortDate(g.horizon_until) + (g.status === 'gekocht' && left >= 0 ? ' · nog ' + left + ' dagen' : '') + '</dd>' +
+        (g.why_not_watchlist ? '<dt>Niet van je watchlist</dt><dd>' + g.why_not_watchlist + '</dd>' : '') +
+        (g.closed_reason ? '<dt>Afgesloten</dt><dd>' + g.closed_reason + '</dd>' : '') + '</dl></div>';
+    }
+    $('kans-open').innerHTML = open.length ? open.map(row).join('')
+      : '<div class="empty">Nog geen gok open. Het team stelt er een voor in de call zodra een kandidaat alle controles haalt, met these, horizon en kill-trigger.</div>';
+    $('kans-closed').hidden = !closed.length;
+    $('kans-closed-summary').textContent = 'Afgesloten en vervallen gokken (' + closed.length + ')';
+    $('kans-closed-rows').innerHTML = closed.map(row).join('');
+  }
+
   // Sell proposals (kompas/core/sell_proposal.py): shown for a week.
   function renderSell(p) {
     var section = $('sell-section');
@@ -1205,7 +1448,7 @@
     section.hidden = false;
     var money = function (x) { return '€' + Number(x).toLocaleString('nl-BE', { maximumFractionDigits: 0 }); };
     var legs = function (ls) { return ls.map(function (l) { return l.ticker + ' ' + money(l.amount_eur); }).join(' + '); };
-    var label = { plan: 'afgesproken plan', these_breuk: 'these gebroken', herinstap: 'terug naar het normale', draaiboek: 'draaiboek ' + (p.playbook || '') }[p.source] || p.source;
+    var label = { plan: 'afgesproken plan', these_breuk: 'these gebroken', herinstap: 'terug naar het normale', draaiboek: 'draaiboek ' + (p.playbook || ''), gok_exit: 'gok-exit' }[p.source] || p.source;
     $('sell-stamp').textContent = label + ' · ' + formatDateTime(p.observed_at);
     $('sell-card').innerHTML =
       '<p class="lede"><strong>Verkoop ' + legs(p.sell) + '</strong>' + (p.buy && p.buy.length ? ' → <strong>koop ' + legs(p.buy) + '</strong>' : ' → in cash houden') + '</p>' +
@@ -1214,6 +1457,8 @@
       '<p class="fine" style="margin:8px 0 0">Jij beslist en voert zelf uit.</p>';
     renderBrief();
   }
+
+  renderKans();
 
   async function boot() {
     var db = null;
@@ -1237,7 +1482,8 @@
     on('briefing', renderBriefing, true);
     on('synthesis', function (all) { renderSynthesis(all.filter(isFresh)); }, true);
     // Positions only -- the watchlist collection is deliberately never read here.
-    on('wallet-positions', function (all) { portfolio.positions = all; renderPortfolio(); });
+    on('wallet-positions', function (all) { portfolio.positions = all; renderPortfolio(); renderKans(); });
+    on('gokken', function (all) { state.gokken = all.sort(function (a, b) { return (b.opened_at || '') > (a.opened_at || '') ? 1 : -1; }); renderKans(); renderNews(); });
     on('wallet', function (all) { state.wallet = all.filter(function (d) { return d.path === 'wallet/state'; })[0] || null; renderBrief(); });
     on('meta', function (all) {
       all.forEach(function (x) {
@@ -1249,7 +1495,7 @@
     on('sell_proposals', function (all) { renderSell(all[0] || null); }, true);
     on('scenario_monitor', function (all) { state.scenAll = all; state.scenarios = all[0] || null; renderRadar(); renderWeather(); }, true);
     on('bubble_monitor', function (all) { state.bubbleAll = all; state.bubble = all[0] || null; renderRadar(); renderWeather(); }, true);
-    on('sector_compass', renderSector, true);
+    on('sector_compass', function (all) { renderSector(all); renderBrief(); }, true);
     on('playbooks', renderPlaybooks);
     on('playbook_reviews', renderReview, true);
     on('scorecard', renderScorecard, true);

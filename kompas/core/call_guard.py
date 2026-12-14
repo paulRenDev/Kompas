@@ -51,6 +51,19 @@ So now:
   wacht is only allowed if every held position and IWDA fails a check, and
   the call lists which check each one failed. If any of them passes, the call
   buys it.
+
+Rules review, 14/12/2026. Paul: "als het verbod van nieuwe aandelen niet goed
+is moet het er uit. al zijn we ook niet met versnippering. maar ook waar
+liggen de kansen en hoe kunnen we een berekende gok wagen". On the team's
+proposal: "ik ga mee met jullie". Two changes here:
+- THE BAN ON NEW SINGLE STOCKS IS LIFTED, by Paul. A single stock may now be
+  bought as a gok, inside the kansbudget (kompas/core/kansbudget.py), with
+  its thesis, horizon and kill trigger on paper. Outside the kansbudget a new
+  position is still a fund that fills a theme gap.
+- THE CORE IS THE DEFAULT (core_default_errors). When nothing beats the core
+  today, the call buys IWDA instead of waiting. "wacht" is left for three
+  cases: a dated moment within MAX_WAIT_TRADING_DAYS trading days, a bubble
+  alarm, or IWDA itself failing a check (an actief playbook saying "mijd").
 """
 
 from __future__ import annotations
@@ -68,6 +81,8 @@ MAX_ATTEMPTS = 2  # ideas allowed in the window before the scorecard must be cit
 BLOCKING = ("actief",)  # only an event that happened can veto a buy
 WARNING = ("naderend",)  # an event that may happen: name it, don't freeze on it
 MAX_WAIT_DAYS = 3
+MAX_WAIT_TRADING_DAYS = 2  # a dated moment this close may still justify a wacht
+CORE = "IWDA"
 
 
 def _has_ticker(text: str, ticker: str) -> bool:
@@ -129,6 +144,38 @@ def wait_errors(calls: list[dict], checks: dict[str, list[str]]) -> list[str]:
     return []
 
 
+def trading_days_until(today: str, moment: str) -> int:
+    """Weekdays after `today` up to and including `moment` (both YYYY-MM-DD).
+    0 when the moment is today or past."""
+    start = date.fromisoformat(today[:10])
+    end = date.fromisoformat(moment[:10])
+    n = 0
+    d = start
+    while d < end:
+        d = date.fromordinal(d.toordinal() + 1)
+        if d.weekday() < 5:
+            n += 1
+    return n
+
+
+def core_default_errors(today: str, core_errors: list[str], moment: str = "", bubble_alarm: bool = False) -> list[str]:
+    """Before a "wacht" (14/12): the core is the default answer. `core_errors`
+    are IWDA's guard_errors plus a cap_check refusal for today; `moment` is
+    the dated event the wacht names (YYYY-MM-DD), if any."""
+    if bubble_alarm or core_errors:
+        return []
+    if moment:
+        try:
+            days = trading_days_until(today, moment)
+        except ValueError:
+            return [f"het moment {moment!r} is geen datum"]
+        if days <= MAX_WAIT_TRADING_DAYS:
+            return []
+        return [f"het moment ligt {days} beursdagen weg, meer dan {MAX_WAIT_TRADING_DAYS}: "
+                f"{CORE} haalt alle controles, dus koop de kern in plaats van te wachten"]
+    return [f"geen gedateerd moment en geen bubbelalarm: {CORE} haalt alle controles, koop de kern"]
+
+
 def prior_attempts(ticker: str, calls: list[dict], today: str) -> list[str]:
     """Earlier separate ideas on this ticker within the window, as first-call
     timestamps. A run still going today is not counted as an earlier one."""
@@ -158,14 +205,15 @@ class CallGuard:
     look_through: str = ""  # funds: what the share is made of, and what drives the rest, with the factsheet date
     scorecard_refs: list[str] = field(default_factory=list)  # scorecard docs of earlier attempts
     theme_gap: str = ""  # new fund only: the theme none of Paul's positions covers
+    gok: bool = False  # bought inside the kansbudget; then kansbudget.validate_gok applies too
 
 
 def guard_errors(g: CallGuard, playbooks: list[dict], calls: list[dict], today: str) -> list[str]:
     errors: list[str] = []
-    if g.action == "nieuwe_positie" and not g.is_fund:
-        errors.append(f"{g.ticker}: geen nieuwe losse aandelen met een beperkt budget (Paul, 4/12); "
-                      "kies uit wat hij al heeft, of een fonds dat een echt gat vult")
-    if g.action == "nieuwe_positie" and g.is_fund and not g.theme_gap.strip():
+    if g.action == "nieuwe_positie" and not g.is_fund and not g.gok:
+        errors.append(f"{g.ticker}: een los aandeel kan enkel als gok binnen het kansbudget, "
+                      "met these, horizon en kill-trigger (Paul, 14/12)")
+    if g.action == "nieuwe_positie" and g.is_fund and not g.gok and not g.theme_gap.strip():
         errors.append(f"{g.ticker}: een nieuw fonds moet een thema vullen dat geen enkele positie dekt; "
                       "anders gaat het geld naar wat hij al heeft")
     for key in playbook_blocks(g.ticker, playbooks):

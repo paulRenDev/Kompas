@@ -72,10 +72,18 @@ class TestCapCheck(unittest.TestCase):
         self.assertTrue(cap_check(_view(), values, "CORE", 10.0)[0])
         self.assertTrue(cap_check(_view(), values, "NUC", 10.0)[0])
 
-    def test_adding_past_the_cap_is_blocked(self):
-        ok, reason = cap_check(_view(), {"CORE": 560.0, "NUC": 100.0, "CLN": 95.0, "STPL": 245.0}, "NUC", 100.0)
+    def test_a_sleeve_at_its_cap_is_blocked(self):
+        ok, reason = cap_check(_view(), {"CORE": 550.0, "NUC": 110.0, "CLN": 90.0, "STPL": 250.0}, "NUC", 100.0)
         self.assertFalse(ok)
         self.assertIn("plafond", reason)
+
+    def test_under_the_cap_may_receive_even_if_the_purchase_crosses_it(self):
+        # 19.5% before, 26.8% after: tested before the purchase (14/12),
+        # otherwise one 5% purchase blocks every small sleeve for good.
+        ok, reason = cap_check(_view(), {"CORE": 560.0, "NUC": 100.0, "CLN": 95.0, "STPL": 245.0}, "NUC", 100.0)
+        self.assertTrue(ok)
+        self.assertIn("19.5%", reason)
+        self.assertIn("elders", reason)
 
     def test_new_ticker_is_allowed_and_flags_a_review(self):
         ok, reason = cap_check(_view(), {"CORE": 580.0, "STPL": 250.0}, "SU", 100.0)

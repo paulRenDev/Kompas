@@ -76,6 +76,7 @@ class CapitalCall:
     considered: list[str] = field(default_factory=list)  # subjects/signal_ids weighed this cycle
     subject: str | None = None  # the name this call is about; None for a genuine "nothing stands out"
     entry: EntryPrice | None = None  # required on a buy call, see EntryPrice
+    gok: str = ""  # since 14/12: the gokken doc id when this buy is a gok from the kansbudget
 
 
 # Instruments Paul cannot buy at his brokers (MeDirect, Bolero), keyed by
@@ -152,6 +153,8 @@ def validate_capital_call(call: CapitalCall) -> CapitalCallValidationResult:
                 "een koopcall legt de slotkoers van het instrument en van IWDA vast, met bron en datum "
                 "(entry): zonder die prijzen kan de scorekaart de call later niet beoordelen"
             )
+    if call.gok.strip() and cv.action not in ("nieuwe_positie", "verhoog_bestaand"):
+        errors.append("een gok is een aankoop; een wacht-call kan geen gok dragen")
     for ticker in untradable_mentions(call):
         isin, why = KNOWN_UNTRADABLE[ticker]
         errors.append(

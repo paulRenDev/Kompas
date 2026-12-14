@@ -1,7 +1,7 @@
 import unittest
 
 from kompas.core.briefing import (
-    BriefItem, Briefing, PulseItem, call_is_stale, call_streak, edition_for_hour, validate_briefing,
+    BriefItem, Briefing, Essential, PulseItem, call_is_stale, call_streak, edition_for_hour, validate_briefing,
 )
 from kompas.db.kompas_db import briefing_doc
 
@@ -12,7 +12,10 @@ def _b(**o):
                     BriefItem("vandaag", "Let op de opening in New York om 15.30.", "draaiboek us_midterms")],
              observed_at="2026-11-04T08:30:00+00:00",
              intro="De beurs schrok van de uitslag. Je hoeft niets te doen: het draaiboek verkoopt niets.",
-             pulse=[PulseItem("VS 10-jaarsrente", "4,906%", "-6 bp", "Reuters 4/11", "4/11 ochtend")])
+             pulse=[PulseItem("VS 10-jaarsrente", "4,906%", "-6 bp", "Reuters 4/11", "4/11 ochtend")],
+             essentials=[Essential("markt", "Wall Street schrok, Europa opent lager."),
+                         Essential("team", "Het team blijft bij IWDA als standaardaankoop."),
+                         Essential("jij", "Niets: het draaiboek verkoopt niets.")])
     d.update(o)
     return Briefing(**d)
 
@@ -34,6 +37,19 @@ class TestBriefing(unittest.TestCase):
     def test_item_and_pulse_need_a_source(self):
         self.assertFalse(validate_briefing(_b(items=[BriefItem("gebeurd", "a", ""), BriefItem("vandaag", "b", "c")])).ok)
         self.assertFalse(validate_briefing(_b(pulse=[PulseItem("Brent", "115", "", "", "")])).ok)
+
+    def test_essentials_are_the_top_layer(self):
+        doc = briefing_doc(_b())
+        self.assertEqual([e["label"] for e in doc["essentials"]], ["markt", "team", "jij"])
+        self.assertFalse(validate_briefing(_b(essentials=[])).ok)
+        no_jij = [Essential("markt", "a"), Essential("team", "b")]
+        self.assertFalse(validate_briefing(_b(essentials=no_jij)).ok)
+        twice = [Essential("markt", "a"), Essential("team", "b"), Essential("jij", "c"), Essential("jij", "d")]
+        self.assertFalse(validate_briefing(_b(essentials=twice)).ok)
+        long_ = [Essential("markt", "x" * 300), Essential("team", "b"), Essential("jij", "c")]
+        self.assertFalse(validate_briefing(_b(essentials=long_)).ok)
+        with_watch = [Essential("markt", "a"), Essential("team", "b"), Essential("jij", "c"), Essential("let op", "ECB 17/12")]
+        self.assertTrue(validate_briefing(_b(essentials=with_watch)).ok)
 
     def test_headline_bounds(self):
         self.assertFalse(validate_briefing(_b(headline=" ")).ok)

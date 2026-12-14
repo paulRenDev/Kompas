@@ -46,7 +46,10 @@ DERISK_PLAN = {
     ),
 }
 
-SOURCES = ("plan", "these_breuk", "herinstap", "draaiboek")
+# "gok_exit" since 14/12/2026: a gok from the kansbudget (kansbudget.py) is
+# sold when the kill trigger written at purchase fires, or when its horizon
+# ran out without the thesis playing out. Only what was on paper beforehand.
+SOURCES = ("plan", "these_breuk", "herinstap", "draaiboek", "gok_exit")
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,7 @@ class SellProposal:
     observed_at: str
     signal_refs: list[str] = field(default_factory=list)
     playbook: str = ""  # the playbook key, required for source "draaiboek"
+    gok: str = ""  # the gokken doc id, required for source "gok_exit"
 
 
 @dataclass(frozen=True)
@@ -103,6 +107,11 @@ def validate_sell_proposal(p: SellProposal, value_by_ticker: dict[str, float]) -
             errors.append(f"{name} ontbreekt")
     if p.source == "these_breuk" and not p.signal_refs:
         errors.append("een gebroken these zonder signaal is een gevoel -- verwijs naar het signaal")
+    if p.source == "gok_exit":
+        if not p.gok.strip():
+            errors.append("een gok-exit moet de gok noemen waarvan de kill-trigger of horizon afliep")
+        if p.buy:
+            errors.append("een gok-exit verkoopt enkel; wat er met het geld gebeurt, beslist de volgende call")
     if p.source == "draaiboek":
         from kompas.core.playbook import MAX_SHIFT
 

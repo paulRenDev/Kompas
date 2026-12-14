@@ -1,7 +1,7 @@
 import unittest
 
-from kompas.core.call_guard import (CallGuard, guard_errors, playbook_blocks, playbook_warnings, prior_attempts,
-                                    wait_errors, wait_streak_days)
+from kompas.core.call_guard import (CallGuard, core_default_errors, guard_errors, playbook_blocks, playbook_warnings,
+                                    prior_attempts, trading_days_until, wait_errors, wait_streak_days)
 
 FED = {"key": "fed_verhoogt_harder", "status": "actief",
        "protect": [{"action": "mijd", "what": "NUCL", "why": "rente"}], "opportunity": []}
@@ -48,10 +48,18 @@ class TestCallGuard(unittest.TestCase):
                          ["2026-09-28T16:16:00+00:00", "2026-10-04T07:40:00+00:00"])
 
 
-class TestNoNewSingleStocks(unittest.TestCase):
-    def test_new_single_stock_rejected(self):
+class TestSingleStocksOnlyAsGok(unittest.TestCase):
+    def test_new_single_stock_outside_the_kansbudget_rejected(self):
         g = CallGuard(ticker="CMBT", is_fund=False, dip_call=False, action="nieuwe_positie")
-        self.assertTrue(any("losse aandelen" in e for e in guard_errors(g, [], [], "2026-12-04")))
+        self.assertTrue(any("kansbudget" in e for e in guard_errors(g, [], [], "2026-12-04")))
+
+    def test_ban_lifted_14_12_a_single_stock_may_be_a_gok(self):
+        g = CallGuard(ticker="ASML", is_fund=False, dip_call=False, action="nieuwe_positie", gok=True)
+        self.assertEqual(guard_errors(g, [], [], "2026-12-15"), [])
+
+    def test_a_gok_still_needs_a_floor_after_a_drop(self):
+        g = CallGuard(ticker="ASML", is_fund=False, dip_call=True, action="nieuwe_positie", gok=True)
+        self.assertTrue(any("vallend mes" in e for e in guard_errors(g, [], [], "2026-12-15")))
 
     def test_new_fund_needs_a_gap(self):
         g = CallGuard(ticker="WIRE", is_fund=True, dip_call=False, action="nieuwe_positie",
@@ -88,6 +96,24 @@ class TestWaitLimit(unittest.TestCase):
         self.assertEqual(wait_errors(calls, {"IWDA": ["geen bodem"], "CEBS": ["boven plafond"]}), [])
         self.assertTrue(wait_errors(calls, {}))
         self.assertEqual(wait_errors(calls[:2], {"IWDA": []}), [])
+
+
+
+class TestCoreIsTheDefault(unittest.TestCase):
+    def test_trading_days_skip_the_weekend(self):
+        self.assertEqual(trading_days_until("2026-12-15", "2026-12-17"), 2)  # tue -> thu
+        self.assertEqual(trading_days_until("2026-12-18", "2026-12-21"), 1)  # fri -> mon
+        self.assertEqual(trading_days_until("2026-12-15", "2026-12-15"), 0)
+
+    def test_without_a_close_moment_buy_the_core(self):
+        self.assertTrue(core_default_errors("2026-12-15", []))
+        # the ECB of 17/12 from 14/12 is three trading days away: buy the core
+        self.assertTrue(core_default_errors("2026-12-14", [], moment="2026-12-17"))
+
+    def test_wacht_stays_possible_in_three_cases(self):
+        self.assertEqual(core_default_errors("2026-12-15", [], moment="2026-12-17"), [])
+        self.assertEqual(core_default_errors("2026-12-15", [], bubble_alarm=True), [])
+        self.assertEqual(core_default_errors("2026-12-15", ["dollar_keert zegt mijd"]), [])
 
 
 if __name__ == "__main__":

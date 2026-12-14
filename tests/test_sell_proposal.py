@@ -42,5 +42,18 @@ class TestValidate(unittest.TestCase):
                                                   signal_refs=["kazatomprom-..."]), WALLET).ok)
 
 
+
+class TestGokExit(unittest.TestCase):
+    def test_gok_exit_names_the_gok_and_only_sells(self):
+        ok = _p(source="gok_exit", sell=[Leg("NUCL", 300.0)], buy=[], gok="ASML-2026-12-14",
+                reasoning="De kill-trigger van 14/12 ging af.", undo="Terug als de these herstelt.")
+        self.assertTrue(validate_sell_proposal(ok, WALLET).ok)
+        self.assertEqual(sell_proposal_doc(ok, WALLET)["gok"], "ASML-2026-12-14")
+        no_gok = _p(source="gok_exit", sell=[Leg("NUCL", 300.0)], buy=[])
+        self.assertFalse(validate_sell_proposal(no_gok, WALLET).ok)
+        with_buy = _p(source="gok_exit", sell=[Leg("NUCL", 300.0)], buy=[Leg("IWDA", 300.0)], gok="x")
+        self.assertFalse(validate_sell_proposal(with_buy, WALLET).ok)
+
+
 if __name__ == "__main__":
     unittest.main()

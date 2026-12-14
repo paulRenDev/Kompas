@@ -214,6 +214,7 @@ def sell_proposal_doc(proposal: "SellProposal", value_by_ticker: dict[str, float
         "undo": proposal.undo.strip(),
         "signal_refs": proposal.signal_refs,
         "playbook": proposal.playbook,
+        "gok": proposal.gok,
         "observed_at": proposal.observed_at,
     }
 
@@ -415,6 +416,7 @@ def capital_call_doc(call: CapitalCall) -> dict:
                       "iwda_close": call.entry.iwda_close.strip(),
                       "source": call.entry.source.strip(), "as_of": call.entry.as_of.strip()}}
            if call.entry else {}),
+        **({"gok": call.gok.strip()} if call.gok.strip() else {}),
     }
 
 
@@ -510,10 +512,40 @@ def briefing_doc(briefing: "Briefing") -> dict:
         "edition": briefing.edition,
         "headline": briefing.headline.strip(),
         "intro": briefing.intro.strip(),
+        "essentials": [{"label": e.label, "text": e.text.strip()} for e in briefing.essentials],
         "items": [{"kind": i.kind, "text": i.text.strip(), "source": i.source.strip()} for i in briefing.items],
         "pulse": [{"name": p.name.strip(), "value": p.value.strip(), "change": p.change.strip(),
                    "source": p.source.strip(), "as_of": p.as_of.strip()} for p in briefing.pulse],
         "observed_at": briefing.observed_at,
+    }
+
+
+def gok_doc(gok: "Gok", open_gokken: list[dict], value_by_ticker: dict[str, float],
+            amount_eur: float, budget_share: float) -> dict:
+    """`gokken/{ticker}-{date}` -- a gok from the kansbudget, see kompas/core/kansbudget.py.
+    Written with status "voorgesteld" by the call that proposes it; the
+    evening portfolio round sets "gekocht" once the refresh shows the buy,
+    "vervallen" after a week without it, "gesloten" after a gok-exit."""
+    from kompas.core.kansbudget import validate_gok
+
+    result = validate_gok(gok, open_gokken, value_by_ticker, amount_eur, budget_share)
+    if not result.ok:
+        raise ValueError(f"gok failed validation, not writing: {result.errors}")
+    return {
+        "path": f"gokken/{gok.ticker}-{gok.opened_at[:10]}",
+        "ticker": gok.ticker,
+        "name": gok.name.strip(),
+        "is_fund": gok.is_fund,
+        "thesis": gok.thesis.strip(),
+        "kill_trigger": gok.kill_trigger.strip(),
+        "horizon_until": gok.horizon_until,
+        "opened_at": gok.opened_at,
+        "call_ref": gok.call_ref,
+        "on_watchlist": gok.on_watchlist,
+        "why_not_watchlist": gok.why_not_watchlist.strip(),
+        "status": gok.status,
+        "closed_reason": gok.closed_reason.strip(),
+        "budget_share": budget_share,
     }
 
 
