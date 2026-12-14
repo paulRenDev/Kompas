@@ -1,8 +1,9 @@
 import unittest
 
-from kompas.core.call_guard import CallGuard, guard_errors, playbook_blocks, prior_attempts
+from kompas.core.call_guard import (CallGuard, guard_errors, playbook_blocks, playbook_warnings, prior_attempts,
+                                    wait_errors, wait_streak_days)
 
-FED = {"key": "fed_verhoogt_harder", "status": "naderend",
+FED = {"key": "fed_verhoogt_harder", "status": "actief",
        "protect": [{"action": "mijd", "what": "NUCL", "why": "rente"}], "opportunity": []}
 CALLS = [{"subject": "NUCL — VanEck", "observed_at": "2026-09-28T16:16:00+00:00"},
          {"subject": "IWDA", "observed_at": "2026-09-30T17:25:00+00:00"},
@@ -63,6 +64,30 @@ class TestNoNewSingleStocks(unittest.TestCase):
     def test_adding_to_a_held_fund_is_fine(self):
         g = CallGuard(ticker="CEBS", is_fund=True, dip_call=False, thesis_share=0.95, look_through="kopermijnen 95% (factsheet)")
         self.assertEqual(guard_errors(g, [], [], "2026-12-04"), [])
+
+
+class TestWaitLimit(unittest.TestCase):
+    def _wacht(self, day):
+        return {"subject": None, "observed_at": f"2026-12-{day:02d}T07:00:00+00:00", "capital_view": {"action": "wacht"}}
+
+    def test_naderend_warns_but_does_not_block(self):
+        pb = [dict(FED, status="naderend")]
+        self.assertEqual(playbook_blocks("NUCL", pb), [])
+        self.assertEqual(playbook_warnings("NUCL", pb), ["fed_verhoogt_harder"])
+
+    def test_streak_counts_calendar_days_of_wacht(self):
+        calls = [self._wacht(d) for d in (11, 12, 13, 14)] + [
+            {"subject": "INRE", "observed_at": "2026-12-10T16:58:00+00:00", "capital_view": {"action": "verhoog_bestaand"}}]
+        self.assertEqual(wait_streak_days(calls), 4)
+        self.assertEqual(wait_streak_days(calls[-1:]), 0)
+
+    def test_after_three_days_a_passing_candidate_must_be_bought(self):
+        calls = [self._wacht(d) for d in (12, 13, 14)]
+        errs = wait_errors(calls, {"IWDA": [], "CEBS": ["recessie_vs zegt mijd"]})
+        self.assertTrue(errs and "IWDA" in errs[0])
+        self.assertEqual(wait_errors(calls, {"IWDA": ["geen bodem"], "CEBS": ["boven plafond"]}), [])
+        self.assertTrue(wait_errors(calls, {}))
+        self.assertEqual(wait_errors(calls[:2], {"IWDA": []}), [])
 
 
 if __name__ == "__main__":

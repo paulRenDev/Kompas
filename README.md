@@ -238,6 +238,32 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Te veel remmen: vijftien keer "wacht" (14/12/2026)
+
+Paul, 14/12: "lang geleden dat het team nog eens iets aanbeval om te kopen
+he? check eens?" Hij had gelijk. Van de avond van 4/12 tot 14/12 zeiden 15
+van de 17 calls "wacht". De enige koop, INRE op 10/12, viel de dag erna al
+weg.
+
+De oorzaak lag in de controles van 16/11 en 4/12. Samen sloten ze elke
+positie uit:
+- **"Mijd" in een draaiboek dat nog niet gebeurd was, blokkeerde alsof het
+  wel gebeurd was.** "dollar_keert" (naderend) zette IWDA op slot tot de ECB
+  van 17/12. "recessie_vs" (naderend) zette CEBS en IWVL op slot tot half
+  januari. Dat waren scenario's, geen feiten.
+- **Daarbovenop kwamen de andere regels:** de plafonds (defensief en waarde
+  zaten vol), de regel tegen nieuwe aandelen, en de derde poging zonder
+  scorekaart. Er bleef niets over, en "wacht" was altijd te verdedigen.
+
+Wat er verandert (`kompas/core/call_guard.py`):
+- **Alleen een actief draaiboek blokkeert.** Een "mijd" uit een naderend
+  draaiboek is een waarschuwing: de call noemt ze in Farahs bezwaar
+  (`playbook_warnings`), maar ze houdt de aankoop niet tegen.
+- **Wachten heeft een grens** (`wait_errors`, `MAX_WAIT_DAYS` = 3). Na drie
+  dagen "wacht" mag de call alleen nog eens wachten als elke positie van Paul
+  en IWDA een controle niet haalt. De call noemt dan per positie welke. Haalt
+  er een wel alle controles, dan koopt de call die.
+
 ## Het Sectorkompas vervangt de Kompasroos (4/12/2026)
 
 Paul, 4/12: "mijn kompas bovenaan vind ik niet relevant. zou je een voorstel
