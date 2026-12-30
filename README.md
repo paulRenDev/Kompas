@@ -238,6 +238,30 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Het plan loopt één keer: een rem op een tweede verschuiving (30/12/2026)
+
+Paul voerde het plan van 23/12 uit: "ik heb de verkoop van iwda gedaan en
+gold and value gekocht". Daarbij bleek een gat. De signalencyclus mocht het
+plan opnieuw voorstellen zodra het bubbelalarm één keer was weggezakt en
+terugkwam. Dat zou nog een derde van de resterende IWDA verkopen, terwijl de
+eerste verschuiving nog staat. Op het voorstel om dat te stoppen: "Bouw de
+rem".
+
+De regels, in code (`kompas/core/sell_proposal.py`):
+- `plan_repeat_errors`: geen nieuw planvoorstel zolang het vorige is
+  uitgevoerd en niet is teruggedraaid. Alleen een uitgevoerde herinstap maakt
+  het plan weer vrij. Dit gaat voor de oudere regel "één voorstel per alarm".
+- Elk verkoopvoorstel krijgt een `status`: voorgesteld, uitgevoerd of
+  vervallen (`proposal_status`). Een netto verkoop van de voorgestelde ticker
+  telt als uitgevoerd. Zonder verkoop vervalt een voorstel na 14 dagen, en
+  een vervallen plan houdt niets tegen.
+- Een voorstel zonder status houdt een nieuw plan ook tegen: liever een
+  voorstel te weinig dan twee keer dezelfde verkoop.
+- `sell_proposal_doc` weigert een plan als de eerdere voorstellen niet zijn
+  meegegeven, zodat de cyclus de rem niet kan overslaan.
+
+De status bijhouden is werk voor de portefeuille-taak.
+
 ## Spelregels herbekeken: de kern als standaard, een kansbudget, twee tabs (14/12/2026)
 
 Paul, na de diagnose van de vijftien keer "wacht": "laat het team nu samen

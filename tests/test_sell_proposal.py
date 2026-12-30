@@ -1,6 +1,8 @@
 import unittest
 
-from kompas.core.sell_proposal import DERISK_PLAN, Leg, SellProposal, derisk_legs, validate_sell_proposal
+from kompas.core.sell_proposal import (
+    DERISK_PLAN, Leg, SellProposal, derisk_legs, plan_repeat_errors, proposal_status, validate_sell_proposal,
+)
 from kompas.db.kompas_db import sell_proposal_doc
 
 WALLET = {"IWDA": 4065.0, "IWVL": 862.0, "NUCL": 772.0}
@@ -21,8 +23,9 @@ class TestDerisk(unittest.TestCase):
         self.assertEqual({l.ticker: l.amount_eur for l in buy}, {"IWVL": 677.5, "GOLD": 677.5})
 
     def test_valid_plan_proposal_serializes(self):
-        doc = sell_proposal_doc(_p(), WALLET)
+        doc = sell_proposal_doc(_p(), WALLET, previous=[])
         self.assertEqual(doc["path"], "sell_proposals/2026-11-02")
+        self.assertEqual(doc["status"], "voorgesteld")
 
 
 class TestValidate(unittest.TestCase):
@@ -53,6 +56,62 @@ class TestGokExit(unittest.TestCase):
         self.assertFalse(validate_sell_proposal(no_gok, WALLET).ok)
         with_buy = _p(source="gok_exit", sell=[Leg("NUCL", 300.0)], buy=[Leg("IWDA", 300.0)], gok="x")
         self.assertFalse(validate_sell_proposal(with_buy, WALLET).ok)
+
+
+def _doc(source="plan", day="2026-12-23", **o):
+    sell = "IWDA" if source == "plan" else "IWVL"
+    return {"source": source, "observed_at": f"{day}T16:00:00+00:00", "sell": [{"ticker": sell, "amount_eur": 1.0}], **o}
+
+
+def _change(ticker, delta):
+    return {"ticker": ticker, "delta": delta}
+
+
+class TestPlanRunsOnce(unittest.TestCase):
+    def test_free_without_an_earlier_plan(self):
+        self.assertEqual(plan_repeat_errors([]), [])
+        self.assertEqual(plan_repeat_errors([_doc("these_breuk", status="uitgevoerd")]), [])
+
+    def test_executed_plan_blocks_a_second_one(self):
+        self.assertTrue(plan_repeat_errors([_doc(status="uitgevoerd")]))
+
+    def test_unchecked_plan_blocks_too(self):
+        self.assertTrue(plan_repeat_errors([_doc()]))
+
+    def test_lapsed_plan_does_not_block(self):
+        self.assertEqual(plan_repeat_errors([_doc(status="vervallen")]), [])
+
+    def test_a_later_lapsed_plan_does_not_hide_an_executed_one(self):
+        self.assertTrue(plan_repeat_errors([_doc(day="2027-02-01", status="vervallen"), _doc(status="uitgevoerd")]))
+
+    def test_only_an_executed_herinstap_frees_the_plan(self):
+        plan = _doc(status="uitgevoerd")
+        self.assertTrue(plan_repeat_errors([plan, _doc("herinstap", "2027-03-01")]))
+        back = _doc("herinstap", "2027-03-01", status="uitgevoerd")
+        self.assertEqual(plan_repeat_errors([back, plan]), [])
+        self.assertTrue(plan_repeat_errors([back, plan, _doc(day="2027-05-01", status="uitgevoerd")]))
+
+    def test_doc_builder_enforces_it(self):
+        with self.assertRaises(ValueError):
+            sell_proposal_doc(_p(), WALLET)
+        with self.assertRaises(ValueError):
+            sell_proposal_doc(_p(), WALLET, previous=[_doc(status="uitgevoerd")])
+
+
+class TestProposalStatus(unittest.TestCase):
+    def test_sale_counts_as_executed(self):
+        changes = [_change("IWDA", -10), _change("IWVL", 9), _change("GOLD", 4)]
+        self.assertEqual(proposal_status(_doc(), changes, "2026-12-30"), "uitgevoerd")
+
+    def test_moving_exchange_is_not_a_sale(self):
+        self.assertEqual(proposal_status(_doc(), [_change("IWDA", -10), _change("IWDA", 10)], "2026-12-30"), "voorgesteld")
+
+    def test_lapses_after_two_weeks(self):
+        self.assertEqual(proposal_status(_doc(), [], "2027-01-06"), "voorgesteld")
+        self.assertEqual(proposal_status(_doc(), [], "2027-01-07"), "vervallen")
+
+    def test_a_final_status_stays(self):
+        self.assertEqual(proposal_status(_doc(status="uitgevoerd"), [], "2027-06-01"), "uitgevoerd")
 
 
 if __name__ == "__main__":

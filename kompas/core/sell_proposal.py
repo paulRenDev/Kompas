@@ -27,6 +27,7 @@ himself.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 
 DERISK_PLAN = {
     "trigger": "de AI-bubbelmonitor staat op alarm (drie of meer indicatoren rood)",
@@ -50,6 +51,11 @@ DERISK_PLAN = {
 # sold when the kill trigger written at purchase fires, or when its horizon
 # ran out without the thesis playing out. Only what was on paper beforehand.
 SOURCES = ("plan", "these_breuk", "herinstap", "draaiboek", "gok_exit")
+
+# What happened to a proposal, stored as `status` on its doc (since 30/12/2026).
+# A doc without a status counts as "voorgesteld": not checked yet.
+STATUSES = ("voorgesteld", "uitgevoerd", "vervallen")
+PROPOSAL_LAPSES_DAYS = 14
 
 
 @dataclass(frozen=True)
@@ -123,3 +129,43 @@ def validate_sell_proposal(p: SellProposal, value_by_ticker: dict[str, float]) -
         if sold > cap + 0.01:
             errors.append(f"een draaiboek verschuift hoogstens {MAX_SHIFT:.0%} van de portefeuille (EUR {cap:.2f})")
     return SellValidationResult(ok=not errors, errors=errors)
+
+
+def proposal_status(proposal: dict, changes: list[dict], today: str) -> str:
+    """The status a `sell_proposals` doc should have now.
+
+    `changes` are the quantity changes (kompas_db.position_changes) of refreshes
+    after the proposal. Netted per ticker, so moving IWDA from London to
+    Amsterdam is not a sale. The sale alone counts: it is what must not repeat,
+    and the purchases may land in a later refresh."""
+    status = proposal.get("status") or "voorgesteld"
+    if status != "voorgesteld":
+        return status
+    net: dict[str, float] = {}
+    for c in changes:
+        net[c["ticker"]] = net.get(c["ticker"], 0.0) + c["delta"]
+    if any(net.get(leg["ticker"], 0.0) < 0 for leg in proposal["sell"]):
+        return "uitgevoerd"
+    age = (date.fromisoformat(today[:10]) - date.fromisoformat(proposal["observed_at"][:10])).days
+    return "vervallen" if age > PROPOSAL_LAPSES_DAYS else "voorgesteld"
+
+
+def plan_repeat_errors(proposals: list[dict]) -> list[str]:
+    """The brake (Paul, 30/12/2026): the de-risk plan runs once. An alarm that
+    fades and returns must not move another third of IWDA while the first shift
+    still stands. Free again only after an executed herinstap, or when the last
+    plan proposal lapsed unexecuted. An unchecked proposal blocks too: better
+    one proposal too few than the same sale twice."""
+    standing = None
+    for p in sorted(proposals, key=lambda p: p["observed_at"]):
+        status = p.get("status") or "voorgesteld"
+        if p["source"] == "plan" and status != "vervallen":
+            standing = p
+        elif p["source"] == "herinstap" and status == "uitgevoerd":
+            standing = None
+    if standing is None:
+        return []
+    day = standing["observed_at"][:10]
+    if standing.get("status") == "uitgevoerd":
+        return [f"het plan van {day} is uitgevoerd en nog niet teruggedraaid -- geen tweede verschuiving uit IWDA"]
+    return [f"het planvoorstel van {day} staat nog open -- geen tweede ernaast"]

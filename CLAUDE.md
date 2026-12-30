@@ -43,7 +43,7 @@ Lezen en schrijven gaat via de artifact-databasetools (`db_list`,
 | `sector_compass/<datum>` | Sectorkompas: standpunt per sector en goud | Signalencyclus (avond) |
 | `playbooks`, `playbook_reviews` | Draaiboeken "wat als..." | Signalencyclus, Farah (zondag) |
 | `gokken` | Kansbudget: voorgestelde en gekochte gokken | Calls + portefeuille-taak |
-| `sell_proposals` | Verkoopvoorstellen, alleen volgens `sell_proposal.py` | Signalencyclus |
+| `sell_proposals` | Verkoopvoorstellen, alleen volgens `sell_proposal.py` | Signalencyclus; `status`: portefeuille-taak |
 | `allocation_views` | Teamverdeling: een vangrail, geen to-do | Portefeuille-taak |
 | `portfolio_roundups/<datum>` | Avondoordeel over de portefeuille | Portefeuille-taak |
 | `scorecard` | Hoe de calls het deden tegenover IWDA | Scorekaart-taak, Farah |
@@ -76,6 +76,8 @@ Elke sectie is een beslissing van Paul, met datum en zijn eigen woorden.
 **Een nieuwere sectie gaat voor een oudere.** De belangrijkste op dit
 moment:
 
+- "Het plan loopt één keer: een rem op een tweede verschuiving"
+  (30/12/2026).
 - "Spelregels herbekeken: de kern als standaard, een kansbudget, twee tabs"
   (14/12/2026): IWDA is de standaard, kansbudget van 10%, losse aandelen
   enkel als gok.

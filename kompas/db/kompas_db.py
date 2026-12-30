@@ -197,9 +197,21 @@ def bubble_reading_doc(reading: "BubbleReading") -> dict:
     }
 
 
-def sell_proposal_doc(proposal: "SellProposal", value_by_ticker: dict[str, float]) -> dict:
-    """`sell_proposals/{date}` -- see kompas/core/sell_proposal.py."""
-    from kompas.core.sell_proposal import validate_sell_proposal
+def sell_proposal_doc(
+    proposal: "SellProposal", value_by_ticker: dict[str, float], previous: list[dict] | None = None
+) -> dict:
+    """`sell_proposals/{date}` -- see kompas/core/sell_proposal.py.
+
+    `previous` = every doc in `sell_proposals`. Required for source "plan", so
+    the brake against a second shift can't be skipped by accident."""
+    from kompas.core.sell_proposal import plan_repeat_errors, validate_sell_proposal
+
+    if proposal.source == "plan":
+        if previous is None:
+            raise ValueError("a plan proposal needs `previous`: read all `sell_proposals` docs and pass them")
+        repeat = plan_repeat_errors(previous)
+        if repeat:
+            raise ValueError(f"the de-risk plan already ran, not writing: {repeat}")
 
     result = validate_sell_proposal(proposal, value_by_ticker)
     if not result.ok:
@@ -207,6 +219,7 @@ def sell_proposal_doc(proposal: "SellProposal", value_by_ticker: dict[str, float
     return {
         "path": f"sell_proposals/{proposal.observed_at[:10]}",
         "source": proposal.source,
+        "status": "voorgesteld",
         "sell": [{"ticker": l.ticker, "amount_eur": l.amount_eur} for l in proposal.sell],
         "buy": [{"ticker": l.ticker, "amount_eur": l.amount_eur} for l in proposal.buy],
         "reasoning": proposal.reasoning.strip(),
