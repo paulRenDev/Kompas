@@ -252,15 +252,24 @@ De regels, in code (`kompas/core/sell_proposal.py`):
   uitgevoerd en niet is teruggedraaid. Alleen een uitgevoerde herinstap maakt
   het plan weer vrij. Dit gaat voor de oudere regel "één voorstel per alarm".
 - Elk verkoopvoorstel krijgt een `status`: voorgesteld, uitgevoerd of
-  vervallen (`proposal_status`). Een netto verkoop van de voorgestelde ticker
-  telt als uitgevoerd. Zonder verkoop vervalt een voorstel na 14 dagen, en
-  een vervallen plan houdt niets tegen.
+  vervallen, plus het al verkochte bedrag `sold_eur` (`proposal_update`, één
+  keer per verversing). Uitgevoerd geldt vanaf de helft van het voorgestelde
+  bedrag, ook in delen. Een beurswissel telt niet als verkoop.
+- Zonder genoeg verkoop vervalt een voorstel na 14 dagen, en een vervallen
+  plan houdt niets tegen. Een verkoop tot 60 dagen na het voorstel telt
+  alsnog en zet de rem weer op.
 - Een voorstel zonder status houdt een nieuw plan ook tegen: liever een
   voorstel te weinig dan twee keer dezelfde verkoop.
 - `sell_proposal_doc` weigert een plan als de eerdere voorstellen niet zijn
   meegegeven, zodat de cyclus de rem niet kan overslaan.
 
-De status bijhouden is werk voor de portefeuille-taak.
+De drempel van de helft en de late verkoop kwamen uit Farah's bezwaren. Paul:
+"Dicht de gaten". De status bijhouden is werk voor de portefeuille-taak.
+
+Nog open, voor Paul: de herinstap. Die vraagt 20 beursdagen "rustig", maar de
+monitor stond in 81 metingen (9/10 tot 29/12) nooit op rustig. Voorstel van
+Vera en Farah: na 20 beursdagen zonder alarm de helft terug naar IWDA, de rest
+volgens de huidige regel. Niet beslist, dus niet in code.
 
 ## Spelregels herbekeken: de kern als standaard, een kansbudget, twee tabs (14/12/2026)
 

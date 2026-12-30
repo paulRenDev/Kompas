@@ -220,6 +220,7 @@ def sell_proposal_doc(
         "path": f"sell_proposals/{proposal.observed_at[:10]}",
         "source": proposal.source,
         "status": "voorgesteld",
+        "sold_eur": 0.0,
         "sell": [{"ticker": l.ticker, "amount_eur": l.amount_eur} for l in proposal.sell],
         "buy": [{"ticker": l.ticker, "amount_eur": l.amount_eur} for l in proposal.buy],
         "reasoning": proposal.reasoning.strip(),

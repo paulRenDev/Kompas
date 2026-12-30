@@ -1,7 +1,7 @@
 import unittest
 
 from kompas.core.sell_proposal import (
-    DERISK_PLAN, Leg, SellProposal, derisk_legs, plan_repeat_errors, proposal_status, validate_sell_proposal,
+    DERISK_PLAN, Leg, SellProposal, derisk_legs, plan_repeat_errors, proposal_update, validate_sell_proposal,
 )
 from kompas.db.kompas_db import sell_proposal_doc
 
@@ -60,7 +60,7 @@ class TestGokExit(unittest.TestCase):
 
 def _doc(source="plan", day="2026-12-23", **o):
     sell = "IWDA" if source == "plan" else "IWVL"
-    return {"source": source, "observed_at": f"{day}T16:00:00+00:00", "sell": [{"ticker": sell, "amount_eur": 1.0}], **o}
+    return {"source": source, "observed_at": f"{day}T16:00:00+00:00", "sell": [{"ticker": sell, "amount_eur": 1390.31}], **o}
 
 
 def _change(ticker, delta):
@@ -98,20 +98,49 @@ class TestPlanRunsOnce(unittest.TestCase):
             sell_proposal_doc(_p(), WALLET, previous=[_doc(status="uitgevoerd")])
 
 
-class TestProposalStatus(unittest.TestCase):
-    def test_sale_counts_as_executed(self):
-        changes = [_change("IWDA", -10), _change("IWVL", 9), _change("GOLD", 4)]
-        self.assertEqual(proposal_status(_doc(), changes, "2026-12-30"), "uitgevoerd")
+PRICES = {"IWDA": 132.84}
+
+
+class TestProposalUpdate(unittest.TestCase):
+    def _status(self, doc, changes, today="2026-12-30"):
+        return proposal_update(doc, changes, PRICES, today)["status"]
+
+    def test_pauls_sale_of_30_december_counts_as_executed(self):
+        got = proposal_update(_doc(), [_change("IWDA", -10), _change("IWVL", 9), _change("GOLD", 4)], PRICES, "2026-12-30")
+        self.assertEqual(got, {"status": "uitgevoerd", "sold_eur": 1328.4})
+
+    def test_a_single_share_is_not_the_plan(self):
+        self.assertEqual(self._status(_doc(), [_change("IWDA", -1)]), "voorgesteld")
+
+    def test_sale_in_parts_adds_up(self):
+        doc = _doc()
+        doc.update(proposal_update(doc, [_change("IWDA", -3)], PRICES, "2026-12-29"))
+        self.assertEqual(doc["status"], "voorgesteld")
+        doc.update(proposal_update(doc, [_change("IWDA", -3)], PRICES, "2026-12-30"))
+        self.assertEqual(doc["status"], "uitgevoerd")
 
     def test_moving_exchange_is_not_a_sale(self):
-        self.assertEqual(proposal_status(_doc(), [_change("IWDA", -10), _change("IWDA", 10)], "2026-12-30"), "voorgesteld")
+        self.assertEqual(self._status(_doc(), [_change("IWDA", -10), _change("IWDA", 10)]), "voorgesteld")
 
     def test_lapses_after_two_weeks(self):
-        self.assertEqual(proposal_status(_doc(), [], "2027-01-06"), "voorgesteld")
-        self.assertEqual(proposal_status(_doc(), [], "2027-01-07"), "vervallen")
+        self.assertEqual(self._status(_doc(), [], "2027-01-06"), "voorgesteld")
+        self.assertEqual(self._status(_doc(), [], "2027-01-07"), "vervallen")
 
-    def test_a_final_status_stays(self):
-        self.assertEqual(proposal_status(_doc(status="uitgevoerd"), [], "2027-06-01"), "uitgevoerd")
+    def test_late_sale_still_counts_and_blocks(self):
+        doc = _doc(status="vervallen")
+        doc.update(proposal_update(doc, [_change("IWDA", -10)], PRICES, "2027-01-20"))
+        self.assertEqual(doc["status"], "uitgevoerd")
+        self.assertTrue(plan_repeat_errors([doc]))
+
+    def test_a_sale_months_later_is_something_else(self):
+        self.assertEqual(self._status(_doc(status="vervallen"), [_change("IWDA", -10)], "2027-03-15"), "vervallen")
+
+    def test_executed_stays(self):
+        self.assertEqual(self._status(_doc(status="uitgevoerd"), [_change("IWDA", 10)], "2027-06-01"), "uitgevoerd")
+
+    def test_missing_price_is_refused(self):
+        with self.assertRaises(ValueError):
+            proposal_update(_doc(), [_change("IWDA", -10)], {}, "2026-12-30")
 
 
 if __name__ == "__main__":

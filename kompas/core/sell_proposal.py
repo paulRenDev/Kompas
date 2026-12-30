@@ -56,6 +56,8 @@ SOURCES = ("plan", "these_breuk", "herinstap", "draaiboek", "gok_exit")
 # A doc without a status counts as "voorgesteld": not checked yet.
 STATUSES = ("voorgesteld", "uitgevoerd", "vervallen")
 PROPOSAL_LAPSES_DAYS = 14
+EXECUTED_SHARE = 0.5  # from half the proposed amount on, the proposal counts as executed
+LATE_SALE_DAYS = 60  # until then a sale still turns a lapsed proposal into an executed one
 
 
 @dataclass(frozen=True)
@@ -131,23 +133,33 @@ def validate_sell_proposal(p: SellProposal, value_by_ticker: dict[str, float]) -
     return SellValidationResult(ok=not errors, errors=errors)
 
 
-def proposal_status(proposal: dict, changes: list[dict], today: str) -> str:
-    """The status a `sell_proposals` doc should have now.
+def proposal_update(proposal: dict, changes: list[dict], price_by_ticker: dict[str, float], today: str) -> dict:
+    """The `status` and `sold_eur` a `sell_proposals` doc should have now.
 
-    `changes` are the quantity changes (kompas_db.position_changes) of refreshes
-    after the proposal. Netted per ticker, so moving IWDA from London to
-    Amsterdam is not a sale. The sale alone counts: it is what must not repeat,
+    `changes` are the quantity changes (kompas_db.position_changes) of the
+    refresh just done; run this once per refresh, since `sold_eur` adds up over
+    refreshes. `price_by_ticker` is EUR per share from the wallet as it was
+    before that refresh. Netted per ticker, so moving IWDA from London to
+    Amsterdam is not a sale. Only the sale counts: it is what must not repeat,
     and the purchases may land in a later refresh."""
     status = proposal.get("status") or "voorgesteld"
-    if status != "voorgesteld":
-        return status
-    net: dict[str, float] = {}
-    for c in changes:
-        net[c["ticker"]] = net.get(c["ticker"], 0.0) + c["delta"]
-    if any(net.get(leg["ticker"], 0.0) < 0 for leg in proposal["sell"]):
-        return "uitgevoerd"
+    sold = proposal.get("sold_eur") or 0.0
     age = (date.fromisoformat(today[:10]) - date.fromisoformat(proposal["observed_at"][:10])).days
-    return "vervallen" if age > PROPOSAL_LAPSES_DAYS else "voorgesteld"
+    if status == "uitgevoerd" or (status == "vervallen" and age > LATE_SALE_DAYS):
+        return {"status": status, "sold_eur": sold}
+    tickers = {leg["ticker"] for leg in proposal["sell"]}
+    for t in sorted(tickers):
+        net = sum(c["delta"] for c in changes if c["ticker"] == t)
+        if net and t not in price_by_ticker:
+            raise ValueError(f"{t}: quantity changed but there is no price from before the refresh")
+        if net:
+            sold -= net * price_by_ticker[t]
+    sold = round(max(sold, 0.0), 2)
+    if sold >= EXECUTED_SHARE * sum(leg["amount_eur"] for leg in proposal["sell"]):
+        status = "uitgevoerd"
+    elif age > PROPOSAL_LAPSES_DAYS:
+        status = "vervallen"
+    return {"status": status, "sold_eur": sold}
 
 
 def plan_repeat_errors(proposals: list[dict]) -> list[str]:
