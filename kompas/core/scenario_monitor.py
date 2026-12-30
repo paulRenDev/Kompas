@@ -1,4 +1,4 @@
-"""The macro-scenario monitor -- five risk scenarios, checked every evening.
+"""The macro-scenario monitor -- six risk scenarios, checked every evening.
 
 Paul, 12/10/2026, after the team mapped what US rate risk and the
 geopolitical mess could do to his portfolio: "nemen jullie deze afweging mee
@@ -66,6 +66,18 @@ SCENARIOS: dict[str, tuple[str, str, str, str, str]] = {
         "het OAT-Bund-verschil boven 120 basispunten, of een Franse begroting die vastloopt",
         "OAT-Bund-verschil slot boven 180 basispunten, of de ECB zet haar noodinstrument (TPI) in voor een land",
         "je beleggingen zitten nauwelijks in Frankrijk: een Parijse notering (NUCL, HLTW, COSW, INRE, GOLD) is een beursplaats, geen Frans risico; een zwakkere euro maakt je dollarposities en goud in euro meer waard; Europese banken en de euro dalen het hardst",
+    ),
+    # Added 30/12/2026, after the Pentagon's China report. Paul: "Als we het op
+    # tijd zien kunnen we handelen", and "ook op wereldvlak" -- so it watches the
+    # chain behind Taiwan (chips, shipping, trade), not only the island. Drills
+    # and flights near Taiwan happen almost daily: the thresholds ask for a
+    # break with that routine, otherwise this would never leave "stijgend".
+    "taiwan": (
+        "Taiwan en de wereldhandel",
+        "Stappen die aan een blokkade of aanval voorafgaan (afgesloten zones, inspecties van schepen, opgeroepen reservisten en veerboten, reisadviezen), en de gevolgen wereldwijd: chipleveringen, oorlogspremies en omgeleide scheepvaart, sancties en handelsstops tussen China, de VS, Japan, Zuid-Korea en de EU.",
+        "een stap die verder gaat dan de gewone oefeningen, vluchten en uitspraken: een Chinese oefening die havens of vaarroutes rond Taiwan afsluit, Chinese inspecties van koopvaardijschepen, opgeroepen reservisten of gevorderde veerboten, verzekeraars of rederijen die de Straat van Taiwan duurder maken of mijden, of een grote regering die haar burgers vraagt Taiwan te verlaten",
+        "een blokkade of quarantaine van Taiwan, een aanval op Taiwan of een eiland onder zijn bestuur, een productie- of leverstop van chips door het conflict, of brede handelssancties tussen China en de VS of de EU om Taiwan",
+        "chipbedrijven in IWDA (Nvidia, Apple, Broadcom) en IWVL (Micron) krijgen de eerste klap, daarna de hele wereldhandel en dus al je aandelenfondsen; goud is de buffer, zorg en basisconsumptie (HLTW, COSW) dempen maar zakken mee",
     ),
 }
 
