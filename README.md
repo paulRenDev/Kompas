@@ -238,6 +238,65 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Themafondsen op slot en een haalbare weg terug (30/12/2026)
+
+Paul: "jullie moeten mijn winst maximaliseren en mijn verliezen beperken.
+gebruik alles wat in jullie toolbox zit hiervoor", en "met het bredere plaatje
+op oog he". Op het voorstel met twee vaste regels: "ok merge en afwerken".
+
+Wat de cijfers zeiden:
+- Alle 13 koopcalls op themafondsen met een score na 28 dagen deden het
+  slechter dan IWDA, gemiddeld 8 procentpunt. Ze overlappen en dateren van
+  voor de controles van 16/11. NUCL, INRE en CEBS stonden samen op verlies, de
+  rest van de portefeuille op winst.
+- De herinstap vroeg 20 beursdagen "rustig", maar de monitor stond in 81
+  metingen (9/10 tot 29/12) nooit op rustig: 74 keer opletten, 7 keer alarm.
+
+De regels, in code:
+- `call_guard.theme_errors`: geen themafondsen bijkopen. Houden mag. De regel
+  vervalt als minstens drie gescoorde ideeën van na 16/11 gemiddeld gelijk of
+  beter doen dan IWDA (28 dagen). Een themafonds dat Paul nog niet heeft, kan
+  alleen als gok binnen het kansbudget; zo kan de scorekaart ook verbeteren.
+  Geen themafonds zijn: IWDA, IWVL, HLTW, COSW, GOLD en het obligatiefonds
+  DTEH.
+- `sell_proposal.reentry_stage`: na 20 beursdagen zonder alarm gaat de helft
+  van het verschoven bedrag terug naar IWDA, één keer. De rest volgt de oude
+  regel: 20 beursdagen rustig, of de Nasdaq-100 meer dan 30% onder zijn top.
+- Een halve herinstap maakt het plan niet vrij voor een nieuwe verschuiving.
+- Of het plan is uitgevoerd, staat in de `status` van het voorstel, niet in
+  `meta/last_refresh`: die toont alleen de laatste verversing.
+
+De termijn van 20 dagen is een inschatting, niet getest. De halve stap kost
+twee keer beurstaks als het alarm daarna terugkomt.
+
+## Het plan loopt één keer: een rem op een tweede verschuiving (30/12/2026)
+
+Paul voerde het plan van 23/12 uit: "ik heb de verkoop van iwda gedaan en
+gold and value gekocht". Daarbij bleek een gat. De signalencyclus mocht het
+plan opnieuw voorstellen zodra het bubbelalarm één keer was weggezakt en
+terugkwam. Dat zou nog een derde van de resterende IWDA verkopen, terwijl de
+eerste verschuiving nog staat. Op het voorstel om dat te stoppen: "Bouw de
+rem".
+
+De regels, in code (`kompas/core/sell_proposal.py`):
+- `plan_repeat_errors`: geen nieuw planvoorstel zolang het vorige is
+  uitgevoerd en niet is teruggedraaid. Alleen een uitgevoerde herinstap maakt
+  het plan weer vrij. Dit gaat voor de oudere regel "één voorstel per alarm".
+- Elk verkoopvoorstel krijgt een `status`: voorgesteld, uitgevoerd of
+  vervallen, plus het al verkochte bedrag `sold_eur` (`proposal_update`, één
+  keer per verversing). Uitgevoerd geldt vanaf de helft van het voorgestelde
+  bedrag, ook in delen. Een beurswissel telt niet als verkoop.
+- Zonder genoeg verkoop vervalt een voorstel na 14 dagen, en een vervallen
+  plan houdt niets tegen. Een verkoop tot 60 dagen na het voorstel telt
+  alsnog en zet de rem weer op.
+- Een voorstel zonder status houdt een nieuw plan ook tegen: liever een
+  voorstel te weinig dan twee keer dezelfde verkoop.
+- `sell_proposal_doc` weigert een plan als de eerdere voorstellen niet zijn
+  meegegeven, zodat de cyclus de rem niet kan overslaan.
+
+De drempel van de helft en de late verkoop kwamen uit Farah's bezwaren. Paul:
+"Dicht de gaten". De status bijhouden is werk voor de portefeuille-taak.
+
 ## Spelregels herbekeken: de kern als standaard, een kansbudget, twee tabs (14/12/2026)
 
 Paul, na de diagnose van de vijftien keer "wacht": "laat het team nu samen
@@ -840,7 +899,8 @@ verkoop voorstellen, vastgelegd in `kompas.core.sell_proposal`:
    AI-bubbelmonitor op alarm, dan verschuift een derde van IWDA naar value
    (IWVL) en goud (Amundi Physical Gold ETC, GOLD op Euronext Parijs; de iShares-variant PPFB biedt MeDirect niet aan), half om half.
    Bij de stand van 9/10 is dat zo'n EUR 1.355: EUR 680 naar elk.
-2. **Herinstap**, het spiegelbeeld: terug naar IWDA na 20 beursdagen op
+2. **Herinstap**, het spiegelbeeld (sinds 30/12 in twee stappen, zie
+   "Themafondsen op slot en een haalbare weg terug"): terug naar IWDA na 20 beursdagen op
    rustig, of wanneer de Nasdaq-100 meer dan 30% onder zijn top staat --
    dan is de bubbel geprikt en is goedkoop terugkopen de kans.
 3. **Een gebroken these**: een feit met bron dat de reden om een positie te

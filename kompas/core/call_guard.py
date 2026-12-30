@@ -64,6 +64,13 @@ proposal: "ik ga mee met jullie". Two changes here:
   today, the call buys IWDA instead of waiting. "wacht" is left for three
   cases: a dated moment within MAX_WAIT_TRADING_DAYS trading days, a bubble
   alarm, or IWDA itself failing a check (an actief playbook saying "mijd").
+
+Theme funds, 30/12/2026. All 13 scored 28-day calls on theme funds trailed
+IWDA, by 8 points on average, and NUCL, INRE and CEBS together stood at a
+loss while the rest of the portfolio gained. Paul approved: no adding to
+theme funds until the scorecard improves (theme_errors). Holding is fine. A
+theme fund he doesn't hold may still come in as a gok: small, with a kill
+trigger, and its score is what can lift the rule.
 """
 
 from __future__ import annotations
@@ -83,6 +90,10 @@ WARNING = ("naderend",)  # an event that may happen: name it, don't freeze on it
 MAX_WAIT_DAYS = 3
 MAX_WAIT_TRADING_DAYS = 2  # a dated moment this close may still justify a wacht
 CORE = "IWDA"
+# Every other fund counts as a theme fund. DTEH = long US treasuries, hedged.
+NOT_THEMATIC = ("IWDA", "IWVL", "HLTW", "COSW", "GOLD", "DTEH")
+THEME_SCORES_SINCE = "2026-11-16"  # calls from before the NUCL guards don't count
+THEME_MIN_SCORED = 3
 
 
 def _has_ticker(text: str, ticker: str) -> bool:
@@ -208,8 +219,24 @@ class CallGuard:
     gok: bool = False  # bought inside the kansbudget; then kansbudget.validate_gok applies too
 
 
-def guard_errors(g: CallGuard, playbooks: list[dict], calls: list[dict], today: str) -> list[str]:
-    errors: list[str] = []
+def theme_errors(g: CallGuard, theme_gaps: list[float]) -> list[str]:
+    """No buying of theme funds until they earn it. `theme_gaps`: for each
+    scored 28-day idea on a theme fund first called since THEME_SCORES_SINCE,
+    its change minus IWDA's, in points. The rule lifts at THEME_MIN_SCORED
+    ideas that on average at least match IWDA."""
+    if not g.is_fund or g.ticker.upper() in NOT_THEMATIC:
+        return []
+    if g.gok and g.action == "nieuwe_positie":
+        return []
+    if len(theme_gaps) >= THEME_MIN_SCORED and sum(theme_gaps) / len(theme_gaps) >= 0:
+        return []
+    return [f"{g.ticker}: geen themafondsen kopen tot minstens {THEME_MIN_SCORED} gescoorde ideeën "
+            "gemiddeld gelijk of beter doen dan IWDA (Paul, 30/12)"]
+
+
+def guard_errors(g: CallGuard, playbooks: list[dict], calls: list[dict], today: str,
+                 theme_gaps: list[float] | None = None) -> list[str]:
+    errors: list[str] = theme_errors(g, theme_gaps or [])
     if g.action == "nieuwe_positie" and not g.is_fund and not g.gok:
         errors.append(f"{g.ticker}: een los aandeel kan enkel als gok binnen het kansbudget, "
                       "met these, horizon en kill-trigger (Paul, 14/12)")

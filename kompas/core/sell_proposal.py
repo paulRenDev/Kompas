@@ -27,6 +27,7 @@ himself.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 
 DERISK_PLAN = {
     "trigger": "de AI-bubbelmonitor staat op alarm (drie of meer indicatoren rood)",
@@ -40,7 +41,8 @@ DERISK_PLAN = {
         "GOLD": 0.5,
     },
     "re_entry": (
-        "terug naar IWDA wanneer de monitor 20 beursdagen op rustig staat, of wanneer de "
+        "de helft terug naar IWDA na 20 beursdagen zonder alarm; alles terug wanneer de monitor "
+        "20 beursdagen op rustig staat, of wanneer de "
         "Nasdaq-100 meer dan 30% onder zijn top staat (dan is de bubbel geprikt en is "
         "goedkoop terugkopen de kans)"
     ),
@@ -50,6 +52,16 @@ DERISK_PLAN = {
 # sold when the kill trigger written at purchase fires, or when its horizon
 # ran out without the thesis playing out. Only what was on paper beforehand.
 SOURCES = ("plan", "these_breuk", "herinstap", "draaiboek", "gok_exit")
+
+# What happened to a proposal, stored as `status` on its doc (since 30/12/2026).
+# A doc without a status counts as "voorgesteld": not checked yet.
+STATUSES = ("voorgesteld", "uitgevoerd", "vervallen")
+PROPOSAL_LAPSES_DAYS = 14
+EXECUTED_SHARE = 0.5  # from half the proposed amount on, the proposal counts as executed
+RE_ENTRY_DAYS = 20  # weekday readings in a row
+RE_ENTRY_CRASH = 0.30  # Nasdaq-100 this far below its peak: the bubble has burst
+STAGES = ("helft", "alles")  # how much of the plan a herinstap brings back
+LATE_SALE_DAYS = 60  # until then a sale still turns a lapsed proposal into an executed one
 
 
 @dataclass(frozen=True)
@@ -70,6 +82,7 @@ class SellProposal:
     signal_refs: list[str] = field(default_factory=list)
     playbook: str = ""  # the playbook key, required for source "draaiboek"
     gok: str = ""  # the gokken doc id, required for source "gok_exit"
+    stage: str = ""  # one of STAGES, required for source "herinstap"
 
 
 @dataclass(frozen=True)
@@ -105,6 +118,8 @@ def validate_sell_proposal(p: SellProposal, value_by_ticker: dict[str, float]) -
     for name, text in (("reasoning", p.reasoning), ("costs", p.costs), ("undo", p.undo), ("observed_at", p.observed_at)):
         if not text.strip():
             errors.append(f"{name} ontbreekt")
+    if p.source == "herinstap" and p.stage not in STAGES:
+        errors.append(f"een herinstap noemt zijn stap, een van {STAGES} (zie reentry_stage)")
     if p.source == "these_breuk" and not p.signal_refs:
         errors.append("een gebroken these zonder signaal is een gevoel -- verwijs naar het signaal")
     if p.source == "gok_exit":
@@ -123,3 +138,124 @@ def validate_sell_proposal(p: SellProposal, value_by_ticker: dict[str, float]) -
         if sold > cap + 0.01:
             errors.append(f"een draaiboek verschuift hoogstens {MAX_SHIFT:.0%} van de portefeuille (EUR {cap:.2f})")
     return SellValidationResult(ok=not errors, errors=errors)
+
+
+def proposal_update(proposal: dict, changes: list[dict], price_by_ticker: dict[str, float], today: str) -> dict:
+    """The `status` and `sold_eur` a `sell_proposals` doc should have now.
+
+    `changes` are the quantity changes (kompas_db.position_changes) of the
+    refresh just done; run this once per refresh, since `sold_eur` adds up over
+    refreshes. `price_by_ticker` is EUR per share from the wallet as it was
+    before that refresh. Netted per ticker, so moving IWDA from London to
+    Amsterdam is not a sale. Only the sale counts: it is what must not repeat,
+    and the purchases may land in a later refresh."""
+    status = proposal.get("status") or "voorgesteld"
+    sold = proposal.get("sold_eur") or 0.0
+    age = (date.fromisoformat(today[:10]) - date.fromisoformat(proposal["observed_at"][:10])).days
+    if status == "uitgevoerd" or (status == "vervallen" and age > LATE_SALE_DAYS):
+        return {"status": status, "sold_eur": sold}
+    tickers = {leg["ticker"] for leg in proposal["sell"]}
+    for t in sorted(tickers):
+        net = sum(c["delta"] for c in changes if c["ticker"] == t)
+        if net and t not in price_by_ticker:
+            raise ValueError(f"{t}: quantity changed but there is no price from before the refresh")
+        if net:
+            sold -= net * price_by_ticker[t]
+    sold = round(max(sold, 0.0), 2)
+    if sold >= EXECUTED_SHARE * sum(leg["amount_eur"] for leg in proposal["sell"]):
+        status = "uitgevoerd"
+    elif age > PROPOSAL_LAPSES_DAYS:
+        status = "vervallen"
+    return {"status": status, "sold_eur": sold}
+
+
+def plan_repeat_errors(proposals: list[dict]) -> list[str]:
+    """The brake (Paul, 30/12/2026): the de-risk plan runs once. An alarm that
+    fades and returns must not move another third of IWDA while the first shift
+    still stands. Free again only after an executed herinstap of "alles" (half
+    back is not back), or when the last plan proposal lapsed unexecuted. An unchecked proposal blocks too: better
+    one proposal too few than the same sale twice."""
+    standing = None
+    for p in sorted(proposals, key=lambda p: p["observed_at"]):
+        status = p.get("status") or "voorgesteld"
+        if p["source"] == "plan" and status != "vervallen":
+            standing = p
+        elif p["source"] == "herinstap" and p.get("stage") == "alles" and status == "uitgevoerd":
+            standing = None
+    if standing is None:
+        return []
+    day = standing["observed_at"][:10]
+    if standing.get("status") == "uitgevoerd":
+        return [f"het plan van {day} is uitgevoerd en nog niet teruggedraaid -- geen tweede verschuiving uit IWDA"]
+    return [f"het planvoorstel van {day} staat nog open -- geen tweede ernaast"]
+
+
+def standing_plan(proposals: list[dict]) -> dict | None:
+    """The executed plan that hasn't been fully brought back yet, if any. Read
+    this from the docs' `status`, never from meta/last_refresh: its `changes`
+    only cover the last refresh."""
+    plan = None
+    for p in sorted(proposals, key=lambda p: p["observed_at"]):
+        if p.get("status") != "uitgevoerd":
+            continue
+        if p["source"] == "plan":
+            plan = p
+        elif p["source"] == "herinstap" and p.get("stage") == "alles":
+            plan = None
+    return plan
+
+
+def _streak(readings: list[dict], since: str, levels: tuple[str, ...]) -> int:
+    """Weekday readings after `since`, newest first, in a row at one of `levels`."""
+    n = 0
+    for r in sorted(readings, key=lambda r: r["observed_at"], reverse=True):
+        day = r["observed_at"][:10]
+        if day <= since[:10] or r["level"] not in levels:
+            break
+        if date.fromisoformat(day).weekday() < 5:
+            n += 1
+    return n
+
+
+def reentry_stage(proposals: list[dict], readings: list[dict], nasdaq_drawdown: float | None = None) -> str:
+    """What a herinstap may bring back now: "", "helft" or "alles".
+
+    Paul, 30/12/2026: the old rule asked for 20 days of "rustig", and in 81
+    readings the monitor was never "rustig". So half goes back after
+    RE_ENTRY_DAYS without an alarm, once; the rest keeps the old rule.
+    `proposals` = all `sell_proposals` docs, `readings` = all `bubble_monitor`
+    docs, `nasdaq_drawdown` = the Nasdaq-100 below its peak as a share (0.12)."""
+    plan = standing_plan(proposals)
+    if plan is None:
+        return ""
+    later = [p for p in proposals if p["source"] == "herinstap" and p["observed_at"] > plan["observed_at"]
+             and p.get("status") != "vervallen"]
+    if any((p.get("status") or "voorgesteld") == "voorgesteld" for p in later):
+        return ""  # one is still open
+    since = plan["observed_at"]
+    if nasdaq_drawdown is not None and nasdaq_drawdown > RE_ENTRY_CRASH:
+        return "alles"
+    if _streak(readings, since, ("rustig",)) >= RE_ENTRY_DAYS:
+        return "alles"
+    if not later and _streak(readings, since, ("rustig", "opletten")) >= RE_ENTRY_DAYS:
+        return "helft"
+    return ""
+
+
+def reentry_legs(proposals: list[dict], stage: str, value_by_ticker: dict[str, float]) -> tuple[list[Leg], list[Leg]]:
+    """The herinstap in euros: what the standing plan really moved, never more
+    than Paul holds. "alles" after an executed "helft" is the other half."""
+    plan = standing_plan(proposals)
+    if plan is None or stage not in STAGES:
+        raise ValueError("geen uitgevoerd plan om terug te draaien, of een onbekende stap")
+    half_done = any(p["source"] == "herinstap" and p.get("stage") == "helft" and p.get("status") == "uitgevoerd"
+                    and p["observed_at"] > plan["observed_at"] for p in proposals)
+    share = 0.5 if stage == "helft" or half_done else 1.0
+    planned = sum(leg["amount_eur"] for leg in plan["buy"])
+    moved = min(plan.get("sold_eur") or planned, planned)
+    sell = []
+    for leg in plan["buy"]:
+        amount = min(leg["amount_eur"] / planned * moved * share, value_by_ticker.get(leg["ticker"], 0.0))
+        if amount > 0:
+            sell.append(Leg(leg["ticker"], round(amount, 2)))
+    return sell, [Leg(DERISK_PLAN["sell_ticker"], round(sum(l.amount_eur for l in sell), 2))]
