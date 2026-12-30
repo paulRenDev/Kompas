@@ -1,6 +1,6 @@
 import unittest
 
-from kompas.core.call_guard import (CallGuard, core_default_errors, guard_errors, playbook_blocks, playbook_warnings,
+from kompas.core.call_guard import (CallGuard, theme_errors, core_default_errors, guard_errors, playbook_blocks, playbook_warnings,
                                     prior_attempts, trading_days_until, wait_errors, wait_streak_days)
 
 FED = {"key": "fed_verhoogt_harder", "status": "actief",
@@ -11,6 +11,8 @@ CALLS = [{"subject": "NUCL — VanEck", "observed_at": "2026-09-28T16:16:00+00:0
          {"subject": "WIRE", "observed_at": "2026-10-05T07:40:00+00:00"},
          {"subject": "VanEck Uranium (NUCL, Parijs)", "observed_at": "2026-11-08T07:05:00+00:00"},
          {"subject": "ENR", "observed_at": "2026-11-11T07:15:00+00:00"}]
+
+EARNED = [1.0, 1.0, 1.0]  # theme_gaps good enough to lift the theme-fund rule
 
 
 def _g(**o):
@@ -38,7 +40,7 @@ class TestCallGuard(unittest.TestCase):
 
     def test_fund_needs_look_through(self):
         self.assertTrue(guard_errors(_g(dip_call=False, thesis_share=None, look_through=""), [], [], "2026-11-13"))
-        self.assertFalse(guard_errors(_g(dip_call=False), [], [], "2026-11-13"))
+        self.assertFalse(guard_errors(_g(dip_call=False), [], [], "2026-11-13", EARNED))
 
     def test_prior_attempts_excludes_the_running_idea(self):
         # 13/11, a new NUCL idea: 28/9, 4/10 and 8/11 came before it.
@@ -67,11 +69,12 @@ class TestSingleStocksOnlyAsGok(unittest.TestCase):
         self.assertTrue(any("gat" in e or "thema" in e for e in guard_errors(g, [], [], "2026-12-04")))
         ok = CallGuard(ticker="WIRE", is_fund=True, dip_call=False, action="nieuwe_positie",
                        thesis_share=0.9, look_through="netten 90% (factsheet)", theme_gap="stroomnetten: geen positie dekt ze")
-        self.assertEqual(guard_errors(ok, [], [], "2026-12-04"), [])
+        self.assertEqual(guard_errors(ok, [], [], "2026-12-04", EARNED), [])
 
-    def test_adding_to_a_held_fund_is_fine(self):
+    def test_adding_to_a_held_theme_fund_is_fine_once_the_scorecard_allows_it(self):
         g = CallGuard(ticker="CEBS", is_fund=True, dip_call=False, thesis_share=0.95, look_through="kopermijnen 95% (factsheet)")
-        self.assertEqual(guard_errors(g, [], [], "2026-12-04"), [])
+        self.assertEqual(guard_errors(g, [], [], "2026-12-04", EARNED), [])
+        self.assertTrue(guard_errors(g, [], [], "2026-12-31"))
 
 
 class TestWaitLimit(unittest.TestCase):
@@ -114,6 +117,32 @@ class TestCoreIsTheDefault(unittest.TestCase):
         self.assertEqual(core_default_errors("2026-12-15", [], moment="2026-12-17"), [])
         self.assertEqual(core_default_errors("2026-12-15", [], bubble_alarm=True), [])
         self.assertEqual(core_default_errors("2026-12-15", ["dollar_keert zegt mijd"]), [])
+
+
+class TestThemeFunds(unittest.TestCase):
+    def test_no_adding_to_theme_funds(self):
+        for t in ("NUCL", "INRE", "CEBS"):
+            self.assertTrue(any("themafondsen" in e for e in guard_errors(_g(ticker=t), [], [], "2026-12-31")))
+
+    def test_calling_it_a_gok_does_not_get_around_it(self):
+        self.assertTrue(theme_errors(_g(gok=True), []))
+
+    def test_core_and_protection_stay_open(self):
+        for t in ("IWDA", "IWVL", "HLTW", "COSW", "GOLD"):
+            self.assertEqual(theme_errors(_g(ticker=t), []), [])
+
+    def test_new_theme_fund_only_as_gok(self):
+        new = dict(ticker="DFNS", action="nieuwe_positie", theme_gap="defensie")
+        self.assertTrue(theme_errors(_g(**new), []))
+        self.assertEqual(theme_errors(_g(gok=True, **new), []), [])
+
+    def test_single_stocks_are_not_funds(self):
+        self.assertEqual(theme_errors(_g(ticker="HO", is_fund=False), []), [])
+
+    def test_the_scorecard_lifts_it(self):
+        self.assertTrue(theme_errors(_g(), [5.0, 5.0]))
+        self.assertTrue(theme_errors(_g(), [1.0, 1.0, -3.0]))
+        self.assertEqual(theme_errors(_g(), [3.0, -1.0, 0.0]), [])
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 import unittest
 
 from kompas.core.sell_proposal import (
-    DERISK_PLAN, Leg, SellProposal, derisk_legs, plan_repeat_errors, proposal_update, validate_sell_proposal,
+    DERISK_PLAN, Leg, SellProposal, derisk_legs, plan_repeat_errors, proposal_update, reentry_legs,
+    reentry_stage, validate_sell_proposal,
 )
 from kompas.db.kompas_db import sell_proposal_doc
 
@@ -86,9 +87,11 @@ class TestPlanRunsOnce(unittest.TestCase):
 
     def test_only_an_executed_herinstap_frees_the_plan(self):
         plan = _doc(status="uitgevoerd")
-        self.assertTrue(plan_repeat_errors([plan, _doc("herinstap", "2027-03-01")]))
-        back = _doc("herinstap", "2027-03-01", status="uitgevoerd")
+        self.assertTrue(plan_repeat_errors([plan, _doc("herinstap", "2027-03-01", stage="alles")]))
+        back = _doc("herinstap", "2027-03-01", stage="alles", status="uitgevoerd")
         self.assertEqual(plan_repeat_errors([back, plan]), [])
+        half = _doc("herinstap", "2027-03-01", stage="helft", status="uitgevoerd")
+        self.assertTrue(plan_repeat_errors([plan, half]))
         self.assertTrue(plan_repeat_errors([back, plan, _doc(day="2027-05-01", status="uitgevoerd")]))
 
     def test_doc_builder_enforces_it(self):
@@ -141,6 +144,70 @@ class TestProposalUpdate(unittest.TestCase):
     def test_missing_price_is_refused(self):
         with self.assertRaises(ValueError):
             proposal_update(_doc(), [_change("IWDA", -10)], {}, "2026-12-30")
+
+
+def _readings(levels, start="2026-12-28"):
+    from datetime import date, timedelta
+    d, out = date.fromisoformat(start), []
+    for lv in levels:
+        while d.weekday() >= 5:
+            d += timedelta(days=1)
+        out.append({"observed_at": f"{d}T16:00:00+00:00", "level": lv})
+        d += timedelta(days=1)
+    return out
+
+
+class TestReentry(unittest.TestCase):
+    BUY = [{"ticker": "IWVL", "amount_eur": 695.15}, {"ticker": "GOLD", "amount_eur": 695.15}]
+
+    def _plan(self, **o):
+        return _doc(status="uitgevoerd", sold_eur=1328.4, buy=self.BUY, **o)
+
+    def _back(self, stage, status, day="2027-02-01"):
+        return _doc("herinstap", day, stage=stage, status=status)
+
+    def test_half_after_twenty_days_without_alarm(self):
+        self.assertEqual(reentry_stage([self._plan()], _readings(["alarm"] + ["opletten"] * 19)), "")
+        self.assertEqual(reentry_stage([self._plan()], _readings(["alarm"] + ["opletten"] * 20)), "helft")
+
+    def test_an_alarm_restarts_the_count(self):
+        self.assertEqual(reentry_stage([self._plan()], _readings(["opletten"] * 15 + ["alarm"] + ["opletten"] * 15)), "")
+
+    def test_days_before_the_plan_and_weekends_do_not_count(self):
+        self.assertEqual(reentry_stage([self._plan()], _readings(["opletten"] * 22, "2026-11-23")), "")
+        weekend = {"observed_at": "2027-01-09T16:00:00+00:00", "level": "opletten"}
+        self.assertEqual(reentry_stage([self._plan()], _readings(["opletten"] * 19) + [weekend]), "")
+
+    def test_everything_when_calm_or_after_a_crash(self):
+        self.assertEqual(reentry_stage([self._plan()], _readings(["rustig"] * 20)), "alles")
+        self.assertEqual(reentry_stage([self._plan()], _readings(["alarm"]), nasdaq_drawdown=0.31), "alles")
+        self.assertEqual(reentry_stage([self._plan()], _readings(["alarm"]), nasdaq_drawdown=0.12), "")
+
+    def test_half_only_once_and_never_next_to_an_open_one(self):
+        r = _readings(["opletten"] * 40)
+        self.assertEqual(reentry_stage([self._plan(), self._back("helft", "uitgevoerd")], r), "")
+        self.assertEqual(reentry_stage([self._plan(), self._back("helft", "voorgesteld")], _readings(["rustig"] * 40)), "")
+        self.assertEqual(reentry_stage([self._plan(), self._back("helft", "vervallen")], r), "helft")
+        self.assertEqual(reentry_stage([self._plan(), self._back("helft", "uitgevoerd")], _readings(["rustig"] * 40)), "alles")
+
+    def test_nothing_to_bring_back_without_an_executed_plan(self):
+        r = _readings(["rustig"] * 40)
+        self.assertEqual(reentry_stage([_doc(buy=self.BUY)], r), "")
+        self.assertEqual(reentry_stage([self._plan(), self._back("alles", "uitgevoerd")], r), "")
+
+    def test_legs_follow_what_was_really_moved(self):
+        wallet = {"IWVL": 1842.19, "GOLD": 925.81, "IWDA": 2928.38}
+        sell, buy = reentry_legs([self._plan()], "helft", wallet)
+        self.assertEqual(sell, [Leg("IWVL", 332.1), Leg("GOLD", 332.1)])
+        self.assertEqual(buy, [Leg("IWDA", 664.2)])
+        rest, _ = reentry_legs([self._plan(), self._back("helft", "uitgevoerd")], "alles", wallet)
+        self.assertEqual(rest, sell)
+        self.assertEqual(reentry_legs([self._plan()], "alles", {"IWVL": 100.0})[0], [Leg("IWVL", 100.0)])
+
+    def test_a_herinstap_must_name_its_stage(self):
+        p = dict(source="herinstap", sell=[Leg("IWVL", 300.0)], buy=[Leg("IWDA", 300.0)])
+        self.assertFalse(validate_sell_proposal(_p(**p), WALLET).ok)
+        self.assertEqual(sell_proposal_doc(_p(stage="helft", **p), WALLET)["stage"], "helft")
 
 
 if __name__ == "__main__":

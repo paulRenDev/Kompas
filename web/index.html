@@ -1238,7 +1238,7 @@
         b.indicators.map(function (i) {
           return '<div class="detail-row"><strong>' + i.name + '</strong> · ' + i.status + ' — ' + i.evidence + (i.source ? ' <span class="fine">(' + i.source + ')</span>' : '') + '</div>';
         }).join('') +
-        '<p class="fine" style="margin:8px 0 0">Zes vaste indicatoren, elke avond nagekeken. Opletten bij 1 rood of 3 oranje, alarm bij 3 rood. Plan bij alarm: een derde van IWDA naar waarde (IWVL) en goud (GOLD), half om half; terug na 20 beursdagen rustig, of als de Nasdaq-100 meer dan 30% onder zijn top staat.</p>'));
+        '<p class="fine" style="margin:8px 0 0">Zes vaste indicatoren, elke avond nagekeken. Opletten bij 1 rood of 3 oranje, alarm bij 3 rood. Plan bij alarm: een derde van IWDA naar waarde (IWVL) en goud (GOLD), half om half. De helft gaat terug na 20 beursdagen zonder alarm, alles na 20 beursdagen rustig of als de Nasdaq-100 meer dan 30% onder zijn top staat.</p>'));
     }
     if (m && m.scenarios) {
       var lvl = m.any_acute ? 'acuut' : (m.scenarios.some(function (s) { return s.status === 'stijgend'; }) ? 'stijgend' : 'laag');

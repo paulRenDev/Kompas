@@ -229,6 +229,7 @@ def sell_proposal_doc(
         "signal_refs": proposal.signal_refs,
         "playbook": proposal.playbook,
         "gok": proposal.gok,
+        "stage": proposal.stage,
         "observed_at": proposal.observed_at,
     }
 
