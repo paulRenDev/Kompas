@@ -238,6 +238,36 @@ opnieuw wegzakt. De Routine-prompt is bijgewerkt om elke cyclus expliciet
 te wegen of de AI/chip-thematiek weer domineert, en zo ja, bewust
 elders te zoeken.
 
+## Taiwan op de radar, ook op wereldvlak (30/12/2026)
+
+Paul stuurde een bericht over het Pentagon-rapport over China en vroeg: "Wat is
+mijn blootstelling indirect aan Taiwan?" Op het voorstel voor een zesde
+risicoscenario: "Ja maar dan ook op wereldvlak. Als we het op tijd zien kunnen
+we handelen. Dus hou het zeker op de radar".
+
+De blootstelling op 30/12, een orde van grootte (gewichten van een
+Amerikaans fonds op dezelfde index en van de index zelf, niet van zijn eigen
+fondsen): zo'n EUR 8 rechtstreeks, en ongeveer EUR 600 of 7% via bedrijven die
+op Taiwanese fabrieken leunen. In IWDA zijn dat vooral Nvidia, Apple en
+Broadcom; in IWVL Micron, zo'n 11% van de index. Een echt conflict raakt al zijn
+aandelenfondsen.
+
+De regels:
+- `scenario_monitor.SCENARIOS["taiwan"]`: elke avond gecontroleerd, met de
+  gevolgen wereldwijd erbij: chips, scheepvaart, verzekering, sancties.
+- **Stijgend** vraagt een stap die verder gaat dan de gewone oefeningen, vluchten
+  en uitspraken. Die zijn er bijna elke dag; anders staat het scenario altijd
+  op stijgend en zegt het niets meer.
+- **Op tijd:** gaat het naar stijgend, dan schrijft de avondcyclus diezelfde avond
+  een draaiboek `taiwan` (naderend), met wat beschermt en waar de kans zit. Staan
+  er al `MAX_LIVE` draaiboeken live, dan gaat het zwakste weg.
+- Een verkoop blijft gebonden aan het bestaande mandaat: pas als het draaiboek
+  actief is, dus na de gebeurtenis zelf. Goud bijkopen kan eerder, binnen het
+  plafond van 15%.
+
+De beurs kan sneller zakken dan een monitor die 's avonds kijkt. Dit
+verkleint de kans op een verrassing, het neemt ze niet weg.
+
 ## Themafondsen op slot en een haalbare weg terug (30/12/2026)
 
 Paul: "jullie moeten mijn winst maximaliseren en mijn verliezen beperken.
@@ -736,6 +766,9 @@ piek van begin oktober, en de vier andere scenario's keken enkel naar de VS,
 terwijl Paul in de eurozone woont, spaart en belast wordt. Stijgend boven 120
 basispunten, acuut boven 180 of als de ECB moet ingrijpen. Een Parijse
 notering is een beursplaats, geen Frans risico.
+
+Op 30/12 kwam er een zesde bij: Taiwan en de wereldhandel (zie "Taiwan op de
+radar, ook op wereldvlak").
 
 Goud: de iShares Physical Gold ETC (PPFB) vond Paul niet bij MeDirect; het
 team gebruikt de Amundi Physical Gold ETC (GOLD op Euronext Parijs,

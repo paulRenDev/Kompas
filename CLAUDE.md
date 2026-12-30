@@ -76,6 +76,8 @@ Elke sectie is een beslissing van Paul, met datum en zijn eigen woorden.
 **Een nieuwere sectie gaat voor een oudere.** De belangrijkste op dit
 moment:
 
+- "Taiwan op de radar, ook op wereldvlak" (30/12/2026): zesde
+  risicoscenario, met een draaiboek zodra het stijgt.
 - "Themafondsen op slot en een haalbare weg terug" (30/12/2026): geen
   NUCL, INRE of CEBS bijkopen tot de scorekaart verbetert.
 - "Het plan loopt één keer: een rem op een tweede verschuiving"

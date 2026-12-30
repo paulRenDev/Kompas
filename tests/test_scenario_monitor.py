@@ -31,6 +31,14 @@ class TestScenarios(unittest.TestCase):
         self.assertIn("eurozone_schuld", SCENARIOS)
         self.assertFalse(validate_scenarios(_snap(readings=[r for r in _snap().readings if r.key != "eurozone_schuld"])).ok)
 
+    def test_taiwan_is_watched_worldwide(self):
+        name, watch, rising, acute, impact = SCENARIOS["taiwan"]
+        self.assertFalse(validate_scenarios(_snap(readings=[r for r in _snap().readings if r.key != "taiwan"])).ok)
+        self.assertIn("wereldwijd", watch)
+        self.assertIn("verder gaat dan de gewone oefeningen", rising)  # routine drills are not a signal
+        self.assertIn("blokkade", acute)
+        self.assertTrue(any_acute(_snap({"taiwan": "acuut"})))
+
     def test_missing_scenario_rejected(self):
         self.assertFalse(validate_scenarios(_snap(readings=_snap().readings[:-1])).ok)
 
